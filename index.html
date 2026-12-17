@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crazy Science Lab</title>
+<meta name="claude:search" content="A playful pretend chemistry lab with a full, tappable periodic table. Drop elements into a flask, add water, acid, fire, electricity, liquid nitrogen or a magnet, watch them sink, float or drift by their real density, then press Mix to see over-the-top animated reactions like explosions, colored flames, glowing gases and salt crystals. A cartoon atom lab partner with an AI brain chats, answers questions, gives clues and can run experiments for you, and a discovery book tracks 42 secret reactions to unlock. Like a chemistry set or element-mixing game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f7380,#062a30);--bg2:light-dark(#0b5f6a,#041e22);--panel:light-dark(#fff,#0b363d);--ink:light-dark(#0f2a2e,#e8fbfd);--mute:light-dark(#4b686d,#9cc4c9);--line:light-dark(#cfe0e2,#1b5961);--soft:light-dark(#eef5f6,#114750);--acc:#ff3d7f;--sun:#ffd23f;--tink:light-dark(#182022,#fff);
+--c-am:light-dark(#ffb1a3,#9a3328);--c-ae:light-dark(#ffd49a,#8a5a14);--c-tm:light-dark(#b8d6ff,#245089);--c-pt:light-dark(#bfe9e0,#1e6257);--c-md:light-dark(#ddd0ff,#55408f);--c-nm:light-dark(#d4f5a8,#4a7322);--c-ha:light-dark(#fff29a,#7a7012);--c-ng:light-dark(#ffc6ef,#86296c);--c-la:light-dark(#cdeeff,#1f6282);--c-ac:light-dark(#ffcaa3,#83431a);--c-un:light-dark(#e3e3e3,#4a5254)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:104px}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+html{scroll-padding-top:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.c-am{--cc:var(--c-am)}.c-ae{--cc:var(--c-ae)}.c-tm{--cc:var(--c-tm)}.c-pt{--cc:var(--c-pt)}.c-md{--cc:var(--c-md)}.c-nm{--cc:var(--c-nm)}.c-ha{--cc:var(--c-ha)}.c-ng{--cc:var(--c-ng)}.c-la{--cc:var(--c-la)}.c-ac{--cc:var(--c-ac)}.c-un{--cc:var(--c-un)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;padding-bottom:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(30px,6.5vw,48px);font-weight:700}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:0;border-radius:999px;padding:8px 14px;min-height:44px;background:rgba(255,255,255,.15);color:#fff;font-weight:800;font-size:15px}
+.pill b{color:var(--sun)}
+</style>
+<header class="wrap top">
+  <h1>Crazy Science Lab</h1>
+  <div class="hud">
+    <button class="pill" id="go-book">Discoveries <b id="found">0</b>/<span id="total">42</span></button>
+    <button class="pill" id="snd" aria-pressed="true">Sound: on</button>
+  </div>
+</header>
+
+<style>
+.lab{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.lab{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.stage{position:relative;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;padding:14px 14px 0;min-height:410px;
+background:repeating-linear-gradient(0deg,transparent 0 35px,rgba(255,255,255,.07) 35px 36px),repeating-linear-gradient(90deg,transparent 0 35px,rgba(255,255,255,.07) 35px 36px),var(--bg2)}
+.say{display:flex;gap:10px;align-items:flex-start;position:relative;z-index:1}
+.proto{width:60px;height:60px;flex:none}
+.proto .o{transform-box:view-box;transform-origin:32px 32px;animation:spin 6s linear infinite}
+.proto .o2{animation-duration:9s;animation-direction:reverse}
+.proto.talk{animation:hop .35s ease-out 2}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes hop{50%{transform:translateY(-8px)}}
+.bubble{flex:1;background:#fff;color:#0f2a2e;border-radius:18px 18px 18px 4px;padding:10px 12px;font-size:15px;line-height:1.4;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.bubble p{margin:0}
+#msg{max-height:230px;overflow:auto;white-space:pre-line}
+.you{display:block;font-size:13px;font-weight:800;color:#4b686d;margin-bottom:4px;overflow-wrap:anywhere}
+.askrow{position:relative;z-index:1;margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.askrow[hidden]{display:none}
+.askf{display:flex;gap:8px}
+.askf input{flex:1;min-height:46px;border-radius:999px;border:3px solid transparent;padding:0 16px;font:16px Nunito,sans-serif;background:#fff;color:#0f2a2e}
+.askf input:focus{outline:none;border-color:var(--sun)}
+.askf .mini{min-height:46px;padding:0 18px;font-size:15px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chip{flex:none;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:13px;padding:8px 13px;min-height:38px}
+.proto.think .o{animation-duration:.7s}
+.proto.think{animation:hop .5s ease-in-out infinite}
+.brow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mini{border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:var(--acc);color:#fff;font-weight:800;font-size:14px}
+.mini.alt{background:#e3eff1;color:#0f2a2e}
+.bench{position:relative;flex:1;display:grid;place-items:end center;padding-bottom:24px;min-height:320px}
+.bench::after{content:"";position:absolute;left:-14px;right:-14px;bottom:0;height:26px;background:light-dark(#1d3439,#0a1517);border-top:5px solid light-dark(#3d5a61,#1e3439)}
+#fw{position:relative;width:200px;height:240px;z-index:2;transition:translate .4s}
+@media(min-width:880px){#fw{scale:1.15;transform-origin:50% 100%}.bench{min-height:340px}}
+#fw.heat{translate:0 -34px}
+#flask{display:block;overflow:visible}
+#flask .glass{fill:rgba(255,255,255,.1);transition:fill 1s}
+#flask .rim{fill:none;stroke:rgba(255,255,255,.92);stroke-width:5;stroke-linejoin:round;transition:stroke .4s,stroke-width .4s}
+#flask .lip{stroke:#fff;stroke-width:7;stroke-linecap:round}
+#flask .hl{fill:none;stroke:rgba(255,255,255,.45);stroke-width:6;stroke-linecap:round}
+#flask .mk{stroke:rgba(255,255,255,.5);stroke-width:2}
+#flask .icic{fill:#f2fdff;opacity:0;transition:opacity 1.2s}
+#liq{color:#5ec8ff;transform:translateY(240px);transition:transform .9s cubic-bezier(.3,1.3,.5,1),color .9s}
+#liq path{fill:currentColor;opacity:.88;animation:wave 2.4s linear infinite}
+@keyframes wave{to{transform:translateX(100px)}}
+#fw.cold .rim{stroke:#eafcff;stroke-width:8}
+#fw.frost .glass{fill:rgba(235,250,255,.42)}#fw.frost .icic{opacity:1}
+#fw.glow #flask{animation:glow 1.1s ease-in-out 4}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 10px var(--g))}50%{filter:drop-shadow(0 0 30px var(--g)) drop-shadow(0 0 70px var(--g)) brightness(1.3)}}
+#fw.jit{animation:jit .06s linear infinite}
+@keyframes jit{50%{transform:translate(2px,-1px) rotate(1deg)}}
+.sheen{position:absolute;inset:0;pointer-events:none;opacity:0;clip-path:polygon(17.5% 72.9%,82.5% 72.9%,90% 85%,86% 94.2%,14% 94.2%,10% 85%);background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.85) 48%,transparent 60%) 0 0/300% 100%}
+#fw.metal .sheen{opacity:1;animation:sheen 1.6s linear infinite}
+@keyframes sheen{from{background-position:100% 0}to{background-position:-50% 0}}
+#tint{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 74%,var(--tc,#fff) 0,transparent 62%)}
+#rays{position:absolute;left:50%;bottom:-166px;width:520px;height:520px;margin-left:-260px;border-radius:50%;pointer-events:none;opacity:0;background:repeating-conic-gradient(var(--rc,#fff) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 66%);mask:radial-gradient(circle,#000 10%,transparent 66%)}
+#scorch{position:absolute;left:50%;bottom:26px;width:440px;height:340px;margin-left:-220px;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 70%,rgba(8,8,8,.8),rgba(8,8,8,.4) 34%,transparent 62%)}
+#tok,#bdg,#fx{position:absolute;inset:0;pointer-events:none}
+#fx{z-index:3}
+.tw{position:absolute;width:0;height:0}
+.tk{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:10px;background:var(--cc);color:var(--tink);display:grid;place-items:center;font:600 17px Fredoka,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.25);transition:translate .6s cubic-bezier(.2,1.6,.4,1),rotate .6s,opacity .5s,scale .5s,filter 2.5s,box-shadow .5s}
+@keyframes bob{50%{transform:translateY(-6px) rotate(7deg)}}
+.tk.flt{animation:bobf 2s ease-in-out infinite}
+@keyframes bobf{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-4px) rotate(8deg)}}
+.tk.gas{border-radius:50%;opacity:.92;box-shadow:0 0 0 4px rgba(255,255,255,.22),0 0 18px 6px rgba(255,255,255,.35);animation:drift 4s ease-in-out infinite}
+@keyframes drift{25%{transform:translate(6px,-5px)}50%{transform:translate(-5px,4px)}75%{transform:translate(-6px,-3px)}}
+.tk.light{animation:esc 1.1s ease-in-out infinite}
+@keyframes esc{50%{transform:translateY(-12px) rotate(5deg)}}
+.tk.heavy{box-shadow:0 0 0 4px rgba(255,255,255,.2),0 10px 18px 10px rgba(255,255,255,.18)}
+.tw.radw{animation:radg 1.3s ease-in-out infinite}
+@keyframes radg{50%{filter:drop-shadow(0 0 10px #7dff6a) drop-shadow(0 0 3px #7dff6a)}}
+.tw.unst{animation:unst .45s steps(2) infinite}
+@keyframes unst{50%{opacity:.2}}
+.tag{position:absolute;left:18px;top:-44px;background:#1b1b1b;color:#fff;font:800 13px/1.3 Nunito,sans-serif;font-style:normal;padding:3px 9px;border-radius:99px;white-space:nowrap;pointer-events:none;z-index:6;animation:tagk 2.6s ease-out forwards}
+@keyframes tagk{0%{opacity:0;transform:translateY(8px) scale(.6)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.tk.tremble{animation:trem .07s linear infinite}
+@keyframes trem{50%{transform:translate(2px,-2px) rotate(5deg)}}
+.tk.dissolve{scale:.2;opacity:.5;transition:scale 2.4s ease-in,opacity 2.4s}
+.tk.gone{opacity:0;scale:.2}
+.tk.poof{opacity:0;scale:2.4}
+.tk.rusty{filter:sepia(1) saturate(3.5) hue-rotate(-25deg) brightness(.7)}
+.tk.iced{box-shadow:0 0 0 3px #e9fbff,inset 0 0 10px 5px rgba(255,255,255,.95),0 0 14px 4px rgba(200,240,255,.8);filter:saturate(.4) brightness(1.15);animation:none}
+.tk.lit{box-shadow:0 0 12px 6px var(--g),0 0 30px 14px var(--g)}
+.tk.hot{animation:trem .12s linear infinite;box-shadow:0 0 16px 8px var(--g)}
+.tk.onfire::after{content:"";position:absolute;left:50%;bottom:70%;width:28px;height:50px;margin-left:-14px;border-radius:50% 50% 45% 45%/65% 65% 35% 35%;background:radial-gradient(ellipse at 50% 85%,#fff 0 12%,var(--fc) 40%,transparent 72%);transform-origin:50% 100%;animation:flick .12s infinite alternate}
+.tk.smug{animation:smug .5s ease-in-out 5}
+@keyframes smug{50%{transform:translateY(-12px) rotate(-14deg) scale(1.2)}}
+.tk.shrug{animation:shrug .45s ease-in-out 3}
+@keyframes shrug{50%{transform:translateY(-14px) scaleX(1.2)}}
+.tk.zapped{animation:zapd .1s steps(2) 14}
+@keyframes zapd{50%{filter:invert(1) brightness(2.2)}}
+.tk.pull{translate:72px -8px;rotate:30deg}.tk.push{translate:-60px 0;rotate:-25deg}
+.tk.puddle{scale:1.9 .35;border-radius:50%}
+.tk.crack{animation:crack .06s 14}
+@keyframes crack{50%{transform:translateX(4px) rotate(-8deg)}}
+.tk.prod{width:auto;min-width:44px;height:32px;padding:0 9px;margin:0;translate:-50% -50%;background:#fff;color:#1b1b1b;border-radius:10px;font-size:16px;white-space:nowrap;box-shadow:0 0 0 2px rgba(0,0,0,.12),0 3px 0 rgba(0,0,0,.25)}
+.tk.pgas{border-radius:99px;background:rgba(255,255,255,.85);box-shadow:0 0 16px 6px rgba(255,255,255,.5)}
+.bd{position:absolute;font-size:32px;line-height:1;margin:-16px 0 0 -16px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));animation:bob 1.6s ease-in-out infinite}
+.bd-fire{left:100px;top:258px}.bd-spark{left:-6px;top:150px}.bd-magnet{left:206px;top:150px}
+.bub{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.25);opacity:0;animation:rise var(--d) var(--dl) ease-in forwards}
+@keyframes rise{0%{opacity:0;transform:none}12%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--ry,175px) * -1))}}
+.pt{position:absolute;margin:-.5em 0 0 -.5em;line-height:1;opacity:0;animation:fly 1.3s ease-out forwards}
+@keyframes fly{0%{opacity:1;transform:scale(.3)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(60deg)}}
+.fl{position:absolute;bottom:230px;width:var(--w);height:var(--h);margin-left:calc(var(--w) / -2);border-radius:50% 50% 45% 45%/65% 65% 35% 35%;background:radial-gradient(ellipse at 50% 85%,#fff 0 12%,var(--c) 40%,transparent 72%);filter:blur(1.5px);transform-origin:50% 100%;animation:flick .13s ease-in-out infinite alternate,fout var(--fd,3.4s) forwards}
+@keyframes flick{from{transform:scale(1,1) skewX(-4deg)}to{transform:scale(.9,1.14) skewX(4deg)}}
+@keyframes fout{0%{opacity:0}8%,78%{opacity:1}100%{opacity:0}}
+.emb{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe0a0;box-shadow:0 0 6px 2px #ff8a2a;opacity:0;animation:emb 2.2s var(--dl) ease-out forwards}
+@keyframes emb{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.puff{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:var(--c);filter:blur(5px);opacity:0;animation:puff var(--pd,2.3s) var(--dl) ease-out forwards}
+@keyframes puff{0%{opacity:0;transform:scale(.4)}20%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),var(--py,-140px)) scale(var(--ps,3))}}
+.xt{position:absolute;width:8px;height:8px;border-radius:2px;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.12);opacity:0;animation:fall .9s var(--dl) ease-in forwards}
+@keyframes fall{0%{opacity:0;transform:translate(var(--sx),-190px)}15%{opacity:1}100%{opacity:1;transform:rotate(var(--r))}}
+.spk{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px var(--c);opacity:0;animation:spk 1.1s var(--dl) ease-out forwards}
+@keyframes spk{0%{opacity:1;transform:none}60%{opacity:1;transform:translate(var(--dx),var(--dy))}100%{opacity:0;transform:translate(calc(var(--dx) * 1.2),calc(var(--dy) + 90px))}}
+.drop{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:var(--c);box-shadow:inset -2px -2px 0 rgba(0,0,0,.15);opacity:0;animation:drop 1.3s var(--dl) linear forwards}
+@keyframes drop{0%{opacity:1;transform:none;animation-timing-function:ease-out}45%{opacity:1;transform:translate(calc(var(--dx) * .55),var(--dy));animation-timing-function:ease-in}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + var(--fall,260px)))}}
+.ripple{position:absolute;width:30px;height:8px;margin:-4px 0 0 -15px;border:2px solid rgba(255,255,255,.95);border-radius:50%;animation:ripple .8s ease-out forwards}
+@keyframes ripple{to{transform:scale(3.4);opacity:0}}
+.dust{position:absolute;width:12px;height:10px;margin:-5px 0 0 -6px;border-radius:50%;background:rgba(255,255,255,.7);filter:blur(2px);animation:dust .8s ease-out forwards}
+@keyframes dust{from{opacity:.9;transform:scale(.5)}to{opacity:0;transform:translate(var(--dx),-8px) scale(2)}}
+.ring{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:5px solid var(--c);animation:ring .85s ease-out forwards}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(10);opacity:0}}
+.foam{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:rgba(255,255,255,.95);box-shadow:inset -3px -3px 0 rgba(0,0,0,.07);opacity:0;animation:foam 2.6s var(--dl) ease-in forwards}
+@keyframes foam{0%{opacity:0;transform:scale(.3)}10%{opacity:1;transform:translate(calc(var(--sd) * 10px),-8px) scale(1)}35%{transform:translate(calc(var(--sd) * 32px),22px)}70%{opacity:1;transform:translate(calc(var(--sd) * 64px),125px)}100%{opacity:0;transform:translate(calc(var(--sd) * 88px),222px) scale(1.3)}}
+.fog{position:absolute;width:50px;height:36px;margin:-18px 0 0 -25px;border-radius:50%;background:rgba(245,252,255,.85);filter:blur(6px);opacity:0;animation:fogk 3.2s var(--dl) ease-in forwards}
+@keyframes fogk{0%{opacity:0;transform:scale(.5)}15%{opacity:.9}60%{opacity:.8;transform:translate(calc(var(--dx) * .35),140px) scale(1.6)}100%{opacity:0;transform:translate(var(--dx),226px) scale(2.8,1.4)}}
+.fogp{position:absolute;width:44px;height:22px;margin:-11px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(5px);animation:fogp 2.4s ease-out forwards}
+@keyframes fogp{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:translateX(var(--dx)) scale(2.2,1.2)}}
+.bolt{position:absolute;inset:0}
+.bolt svg,.crkg svg,.field svg{overflow:visible}
+.bolt polyline{fill:none;stroke:#fff8b0;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 6px #ffe14a) drop-shadow(0 0 14px #ffe14a)}
+.crkg{position:absolute;inset:0}
+.crkg path{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px rgba(0,0,0,.5))}
+.field{position:absolute;margin:-60px 0 0 -130px;animation:fin .4s .3s both}
+.field path{fill:none;stroke:rgba(255,255,255,.75);stroke-width:2;stroke-dasharray:6 6;animation:dash .6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-12}}
+@keyframes fin{from{opacity:0}}
+.sn{position:absolute;color:#fff;opacity:0;animation:snow var(--d) var(--dl) ease-in forwards}
+@keyframes snow{0%{opacity:0}20%{opacity:1}100%{opacity:0;transform:translate(10px,130px) rotate(180deg)}}
+.mg{position:absolute;font-size:50px;line-height:1;margin:-25px 0 0 -25px;animation:mgin .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes mgin{from{transform:translateX(160px) rotate(-50deg)}}
+.rad{position:absolute;font-size:40px;margin-left:-20px;animation:spin 2s linear infinite}
+.glint{position:absolute;font-size:64px;line-height:1;margin:-32px 0 0 -32px;color:#fff;text-shadow:0 0 14px #fff;animation:glint 1.4s ease-out forwards}
+@keyframes glint{0%{opacity:0;transform:scale(0) rotate(0)}40%{opacity:1;transform:scale(1.2) rotate(90deg)}100%{opacity:0;transform:scale(.4) rotate(180deg)}}
+.clk,.word{position:absolute;font-family:Fredoka,sans-serif;font-weight:700;white-space:nowrap;pointer-events:none}
+.clk{font-size:15px;color:#c8ff9a;animation:clk .7s forwards}
+@keyframes clk{0%{opacity:0;transform:scale(.5)}30%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateY(-14px)}}
+.word{font-size:40px;line-height:1;color:var(--sun);-webkit-text-stroke:2px #1b1b1b;paint-order:stroke fill;z-index:5;animation:word 1.8s ease-out forwards}
+.word.mega{font-size:46px;color:#ff6a1f;-webkit-text-stroke:3px #1b1b1b}
+@keyframes word{0%{opacity:0;transform:translateX(-50%) scale(.3) rotate(-12deg)}20%{opacity:1;transform:translateX(-50%) scale(1.2) rotate(4deg)}70%{opacity:1;transform:translateX(-50%) scale(1) rotate(0)}100%{opacity:0;transform:translateX(-50%) translateY(-30px)}}
+.crk{position:absolute;font-size:30px;animation:crk 2.8s linear forwards}
+@keyframes crk{0%{transform:translateX(0)}20%{transform:translate(50px,-20px)}25%{transform:translateX(60px)}55%{transform:translate(130px,-24px)}60%{transform:translateX(140px)}100%{transform:translate(290px,-10px)}}
+.conf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;z-index:6;animation:conf var(--d) ease-in forwards}
+@keyframes conf{to{transform:translate(var(--dx),460px) rotate(720deg)}}
+.stage.shake,.lab.shake{animation:shake .55s}
+@keyframes shake{20%{transform:translate(-7px,3px) rotate(-1deg)}40%{transform:translate(6px,-4px) rotate(1deg)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-2px)}}
+.lab.shake2{animation:shake2 1.1s}
+@keyframes shake2{8%{transform:translate(-16px,7px) rotate(-1.6deg)}18%{transform:translate(14px,-9px) rotate(1.6deg)}28%{transform:translate(-12px,5px) rotate(-1deg)}40%{transform:translate(10px,-6px)}52%{transform:translate(-8px,4px)}66%{transform:translate(5px,-2px)}82%{transform:translate(-3px,1px)}}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0}
+#flash.on{animation:flash .6s ease-out}#flash.big{animation:flash 1.4s ease-out}
+@keyframes flash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+.bubble .cl{display:block;margin-top:6px;color:#4b686d;font-size:14px}
+.res.pop .big{animation:emo .7s cubic-bezier(.2,1.8,.4,1)}
+@keyframes emo{from{transform:scale(.2) rotate(-30deg)}}
+
+.res{background:var(--panel);color:var(--ink);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:10px;position:relative}
+.res.pop{animation:rpop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes rpop{from{transform:scale(.94);opacity:.4}}
+.recipe{font-weight:800;color:var(--mute);font-size:14px;padding-right:120px}
+.big{font-size:58px;line-height:1}
+.res h2{font-size:clamp(28px,4.6vw,40px);font-weight:700}
+.formula{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--soft);border-radius:10px;padding:6px 10px;font-size:14px;align-self:flex-start;overflow-wrap:anywhere}
+.res p{margin:0}
+.note{color:var(--mute)}
+.fact{border-top:2px dashed var(--line);padding-top:12px;color:var(--mute);font-size:15px}
+.fact b{color:var(--ink)}
+.new{position:absolute;top:16px;right:16px;background:var(--acc);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px;rotate:5deg;animation:hop .4s 3}
+</style>
+<main class="wrap lab" id="lab">
+  <div class="stage" id="stage">
+    <div id="tint"></div>
+    <div class="say">
+      <svg class="proto" id="proto" viewBox="0 0 64 64" aria-hidden="true">
+        <g class="o"><ellipse cx="32" cy="32" rx="29" ry="10" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><circle cx="61" cy="32" r="3.5" fill="#ffd23f"/></g>
+        <g class="o o2"><g transform="rotate(60 32 32)"><ellipse cx="32" cy="32" rx="29" ry="10" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><circle cx="3" cy="32" r="3.5" fill="#7df9ff"/></g></g>
+        <circle cx="32" cy="32" r="16" fill="#ff3d7f"/>
+        <circle cx="26" cy="29" r="4.8" fill="#fff"/><circle cx="38" cy="29" r="4.8" fill="#fff"/>
+        <circle cx="27" cy="30" r="2.3" fill="#1b1b1b"/><circle cx="39" cy="30" r="2.3" fill="#1b1b1b"/>
+        <path d="M25 37q7 6 14 0" stroke="#1b1b1b" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="bubble">
+        <span class="you" id="you" hidden></span>
+        <p id="msg">Hi! I’m Proto, your lab partner. Tap elements in the table, add a lab tool, then smash <b>Mix!</b> Stuck? Ask me for a clue.</p>
+        <div class="brow"><button class="mini" id="hint">Give me a clue</button><button class="mini alt" id="show" hidden>Show me where</button></div>
+      </div>
+    </div>
+    <div class="askrow" id="askrow" hidden>
+      <form class="askf" id="askf"><input id="q" placeholder="Ask Proto anything…" autocomplete="off" enterkeyhint="send" maxlength="400" aria-label="Ask Proto a question"><button class="mini" type="submit">Ask</button></form>
+      <div class="chips" id="chips">
+        <button class="chip" type="button" data-q="Why did that happen?">Why did that happen?</button>
+        <button class="chip" type="button" data-q="Suggest a cool experiment I haven't tried yet.">Suggest an experiment</button>
+        <button class="chip" type="button" data-q="Do a wild experiment for me!">Do a wild experiment!</button>
+        <button class="chip" type="button" data-q="What's the most interesting thing about what's in my flask?">Tell me about my flask</button>
+      </div>
+    </div>
+    <div class="bench">
+      <div id="scorch"></div><div id="rays"></div>
+      <div id="fw">
+        <svg id="flask" viewBox="0 0 200 240" width="200" height="240" aria-hidden="true">
+          <defs><clipPath id="fclip"><path d="M80 10H120V88L180 204Q190 226 166 228H34Q10 226 20 204L80 88Z"/></clipPath></defs>
+          <path class="glass" d="M80 10H120V88L180 204Q190 226 166 228H34Q10 226 20 204L80 88Z"/>
+          <g clip-path="url(#fclip)"><g id="liq"><path d="M-200 0q25 -7 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V260H-200Z"/></g></g>
+          <path class="rim" d="M80 10H120V88L180 204Q190 226 166 228H34Q10 226 20 204L80 88Z"/>
+          <path class="lip" d="M72 10H128"/>
+          <path class="icic" d="M78 13l3 15 3-15ZM88 13l2.5 10 2.5-10ZM98 13l3.5 18 3.5-18ZM110 13l2.5 11 2.5-11ZM118 13l2 8 2-8Z"/>
+          <path class="hl" d="M34 198L74 114"/>
+          <path class="mk" d="M128 150h12M134 166h14M142 182h14M150 198h14"/>
+        </svg>
+        <div class="sheen"></div>
+        <div id="tok"></div>
+        <div id="bdg"></div>
+        <div id="fx"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="res" id="res" aria-live="polite">
+    <div class="recipe" id="r-in">Your mix shows up here</div>
+    <div class="big" id="r-emo">⚗️</div>
+    <h2 id="r-title">Ready to experiment?</h2>
+    <code class="formula" id="r-form" hidden></code>
+    <p id="r-text">Tap an element in the periodic table to drop it into the flask. Add a second element or a lab tool (you can fit up to 3 things), then hit <b>Mix!</b> at the bottom.</p>
+    <p class="fact" id="r-fact"><b>Did you know?</b> There are 118 known elements, and everything you can touch is built from them.</p>
+    <span class="new" id="r-new" hidden>New discovery!</span>
+  </div>
+</main>
+
+<style>
+.sec{margin-top:30px}
+.sec>h2,.sech{font-size:clamp(26px,4.2vw,36px)}
+.sub{margin:4px 0 12px;opacity:.9}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.tool{border:0;border-radius:18px;background:var(--panel);color:var(--ink);padding:12px 6px 10px;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:15px;border-bottom:6px solid var(--t);transition:transform .1s}
+.tool .te{font-size:32px;line-height:1}
+.tool:active{transform:translateY(3px)}
+.tool.in{outline:3px solid var(--acc);outline-offset:2px}
+.tool.rnd{background:var(--sun);color:#1b1b1b;border-bottom-color:#c99a00}
+.hint{animation:hint 1s ease-in-out infinite!important;z-index:3}
+@keyframes hint{50%{box-shadow:0 0 0 5px var(--sun),0 0 22px 6px var(--sun);transform:scale(1.12)}}
+</style>
+<section class="wrap sec">
+  <h2>Lab tools</h2>
+  <p class="sub">Liquids to dunk things in, plus fire, electricity and a magnet. Tools can be mixed with each other too.</p>
+  <div class="tools" id="tools"></div>
+</section>
+
+<style>
+.panel{background:var(--panel);color:var(--ink);border-radius:24px;padding:18px}
+.info{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:18px;padding:12px;margin:12px 0}
+.tile{width:74px;height:80px;flex:none;border-radius:14px;background:var(--cc);color:var(--tink);display:grid;place-items:center;position:relative;font:600 34px Fredoka,sans-serif}
+.tile i{position:absolute;top:5px;left:8px;font:800 13px Nunito,sans-serif;font-style:normal}
+.info h3{font-size:24px}
+.meta{margin:2px 0 4px!important;color:var(--mute);font-weight:800;font-size:14px}
+.info p{margin:0;font-size:15px}
+.swipe{font-size:14px;color:var(--mute);margin:0 0 4px}
+@media(min-width:900px){.swipe{display:none}}
+.scroll{overflow-x:auto;padding:8px 4px 10px;margin:0 -4px}
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(42px,1fr));grid-template-rows:repeat(7,auto) 10px repeat(2,auto);gap:3px;min-width:806px}
+.el,.ph{aspect-ratio:1/1.1;border:0;border-radius:8px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--cc);color:var(--tink);position:relative;line-height:1;transition:transform .12s,opacity .2s}
+.el i{font-style:normal;font-size:11px;font-weight:700;opacity:.8;position:absolute;top:3px;left:4px}
+.el b{font-family:Fredoka,sans-serif;font-size:19px;font-weight:600;margin-top:5px}
+.el span{display:none;font-size:9px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(min-width:1100px){.el span{display:block}}
+.el:hover{transform:scale(1.1);z-index:2}
+.el:active{transform:scale(.94)}
+.el.in{outline:3px solid var(--acc);outline-offset:1px;z-index:1}
+.el.dim{opacity:.18}
+.ph{font-size:11px;font-weight:800;opacity:.75}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lg{border:0;border-radius:999px;background:var(--cc);color:var(--tink);padding:6px 12px;font-weight:800;font-size:13px;min-height:36px}
+.lg.on{outline:3px solid var(--ink);outline-offset:1px}
+</style>
+<section class="wrap sec">
+  <div class="panel">
+    <h2 class="sech">The periodic table</h2>
+    <div class="info" id="info">
+      <div class="tile c-nm" id="i-tile"><i>1</i>H</div>
+      <div>
+        <h3 id="i-name">Hydrogen</h3>
+        <p class="meta" id="i-meta">#1 · Nonmetal · Gas</p>
+        <p id="i-fact">Tap any element to drop it into the flask and learn a fun fact about it.</p>
+      </div>
+    </div>
+    <p class="swipe">Swipe sideways to see all 118 elements →</p>
+    <div class="scroll" id="tscroll"><div class="ptable" id="ptable"></div></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</section>
+
+<style>
+.bookhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.meter{height:14px;border-radius:99px;background:var(--soft);overflow:hidden;margin:12px 0 16px}
+.meter i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .6s}
+.bookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.card{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:16px;background:var(--soft)}
+.card .ce{font-size:28px;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--panel)}
+.card .q{font:700 24px Fredoka,sans-serif;color:var(--mute);border:2px dashed var(--line);background:transparent}
+.card h3{font-size:18px}
+.card p{margin:4px 0 0;font-size:14px;color:var(--mute);line-height:1.4}
+.card.got{background:light-dark(#ffe8f1,#41182c)}
+.card.got p{color:var(--ink);font-weight:700}
+.reset{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px;padding:0 4px}
+.foot{text-align:center;font-size:14px;opacity:.88;padding:28px 16px 10px;max-width:640px;margin:0 auto}
+</style>
+<section class="wrap sec" id="book">
+  <div class="panel">
+    <div class="bookhead">
+      <div><h2 class="sech">Discovery book</h2><p class="sub" style="margin-bottom:0">Secret reactions to find. Every locked one has a clue!</p></div>
+      <button class="reset" id="reset">Reset my discoveries</button>
+    </div>
+    <div class="meter"><i id="meter"></i></div>
+    <div class="bookgrid" id="bookgrid"></div>
+  </div>
+</section>
+<p class="foot">This is a pretend lab. Lots of these reactions are seriously dangerous in real life, so leave them to chemists with goggles, gloves and a fume hood.</p>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);color:var(--ink);box-shadow:0 -6px 24px rgba(0,0,0,.25);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.bar.bump{animation:shake .45s}
+.bin{max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.slot{width:54px;height:54px;flex:none;border-radius:14px;border:2px dashed var(--line);background:transparent;display:grid;place-items:center;position:relative;padding:0;color:var(--tink)}
+.slot.full{border:0;background:var(--cc,var(--soft));color:var(--tink)}
+.slot.tl{--cc:var(--soft)}
+.slot b{font:600 21px Fredoka,sans-serif}
+.slot .se{font-size:28px;line-height:1}
+.slot .x{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--panel);font-size:13px;line-height:20px;font-weight:800}
+.mix{flex:1;min-height:54px;border:0;border-radius:16px;background:var(--acc);color:#fff;font:700 24px Fredoka,sans-serif;box-shadow:0 5px 0 #b8195a;transition:transform .08s,box-shadow .08s}
+.mix:active{transform:translateY(4px);box-shadow:0 1px 0 #b8195a}
+.clr{width:54px;height:54px;flex:none;border-radius:14px;border:0;background:var(--soft);color:var(--ink);font-weight:800;font-size:13px;padding:0}
+</style>
+<div class="bar" id="bar">
+  <div class="bin">
+    <button class="slot" data-i="0" aria-label="Empty slot"></button>
+    <button class="slot" data-i="1" aria-label="Empty slot"></button>
+    <button class="slot" data-i="2" aria-label="Empty slot"></button>
+    <button class="mix" id="mix">Mix!</button>
+    <button class="clr" id="clr">Empty</button>
+  </div>
+</div>
+<div id="flash"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const norm=k=>k.split("+").sort().join("+");
+
+/* ---------- elements ---------- */
+const CAT={am:"Alkali metal",ae:"Alkaline earth metal",tm:"Transition metal",pt:"Post-transition metal",md:"Metalloid",nm:"Nonmetal",ha:"Halogen",ng:"Noble gas",la:"Lanthanide",ac:"Actinide",un:"Superheavy (lab-made)"};
+const RAW="H Hydrogen nm|He Helium ng|Li Lithium am|Be Beryllium ae|B Boron md|C Carbon nm|N Nitrogen nm|O Oxygen nm|F Fluorine ha|Ne Neon ng|Na Sodium am|Mg Magnesium ae|Al Aluminium pt|Si Silicon md|P Phosphorus nm|S Sulfur nm|Cl Chlorine ha|Ar Argon ng|K Potassium am|Ca Calcium ae|Sc Scandium tm|Ti Titanium tm|V Vanadium tm|Cr Chromium tm|Mn Manganese tm|Fe Iron tm|Co Cobalt tm|Ni Nickel tm|Cu Copper tm|Zn Zinc tm|Ga Gallium pt|Ge Germanium md|As Arsenic md|Se Selenium nm|Br Bromine ha|Kr Krypton ng|Rb Rubidium am|Sr Strontium ae|Y Yttrium tm|Zr Zirconium tm|Nb Niobium tm|Mo Molybdenum tm|Tc Technetium tm|Ru Ruthenium tm|Rh Rhodium tm|Pd Palladium tm|Ag Silver tm|Cd Cadmium tm|In Indium pt|Sn Tin pt|Sb Antimony md|Te Tellurium md|I Iodine ha|Xe Xenon ng|Cs Caesium am|Ba Barium ae|La Lanthanum la|Ce Cerium la|Pr Praseodymium la|Nd Neodymium la|Pm Promethium la|Sm Samarium la|Eu Europium la|Gd Gadolinium la|Tb Terbium la|Dy Dysprosium la|Ho Holmium la|Er Erbium la|Tm Thulium la|Yb Ytterbium la|Lu Lutetium la|Hf Hafnium tm|Ta Tantalum tm|W Tungsten tm|Re Rhenium tm|Os Osmium tm|Ir Iridium tm|Pt Platinum tm|Au Gold tm|Hg Mercury tm|Tl Thallium pt|Pb Lead pt|Bi Bismuth pt|Po Polonium pt|At Astatine ha|Rn Radon ng|Fr Francium am|Ra Radium ae|Ac Actinium ac|Th Thorium ac|Pa Protactinium ac|U Uranium ac|Np Neptunium ac|Pu Plutonium ac|Am Americium ac|Cm Curium ac|Bk Berkelium ac|Cf Californium ac|Es Einsteinium ac|Fm Fermium ac|Md Mendelevium ac|No Nobelium ac|Lr Lawrencium ac|Rf Rutherfordium un|Db Dubnium un|Sg Seaborgium un|Bh Bohrium un|Hs Hassium un|Mt Meitnerium un|Ds Darmstadtium un|Rg Roentgenium un|Cn Copernicium un|Nh Nihonium un|Fl Flerovium un|Mc Moscovium un|Lv Livermorium un|Ts Tennessine un|Og Oganesson un";
+const GAS=new Set("H He N O F Ne Cl Ar Kr Xe Rn".split(" "));
+const METALS=new Set(["am","ae","tm","pt","la","ac"]);
+function pos(z){
+  if(z===1)return[1,1];if(z===2)return[18,1];
+  if(z<=10)return z<=4?[z-2,2]:[z+8,2];
+  if(z<=18)return z<=12?[z-10,3]:[z,3];
+  if(z<=36)return[z-18,4];if(z<=54)return[z-36,5];
+  if(z<=56)return[z-54,6];if(z<=71)return[z-54,9];if(z<=86)return[z-68,6];
+  if(z<=88)return[z-86,7];if(z<=103)return[z-86,10];return[z-100,7];
+}
+const EL={},LIST=[];
+RAW.split("|").forEach((t,i)=>{const[s,n,c]=t.split(" "),z=i+1,[x,y]=pos(z);const e={s,n,c,z,x,y,st:z>=104?"Unknown":GAS.has(s)?"Gas":(s==="Br"||s==="Hg")?"Liquid":"Solid"};EL[s]=e;LIST.push(e);});
+const isRad=e=>e.z===43||e.z===61||e.z>=84;
+const isMetal=e=>METALS.has(e.c);
+
+const FACTS={
+H:"About 9 out of every 10 atoms in the universe are hydrogen. The Sun runs on it!",
+He:"Helium was discovered on the Sun (by studying sunlight) before anyone found it on Earth.",
+Li:"So light it floats on water — and even on oil. It powers your phone battery.",
+Be:"The James Webb Space Telescope’s giant mirrors are made of beryllium coated in gold.",
+B:"Boron burns green and is in oven-proof glass so it doesn’t crack when it gets hot.",
+C:"Diamonds and pencil “lead” are both pure carbon, just with the atoms arranged differently!",
+N:"About 78% of the air you’re breathing right now is nitrogen.",
+O:"Oxygen is the most common element in Earth’s crust and in your body (by weight).",
+F:"The most reactive element of all. It even attacks glass!",
+Ne:"Neon means “new” in Greek. It glows red-orange in signs.",
+Na:"So soft you can cut it with a butter knife — and it explodes in water!",
+Mg:"Burns with a blinding white light. There’s a magnesium atom in the middle of every chlorophyll molecule in plants.",
+Al:"Once more precious than gold! Napoleon III served his fanciest guests on aluminium plates.",
+Si:"The heart of every computer chip. Silicon Valley is named after it.",
+P:"Discovered in 1669 by an alchemist boiling down buckets of pee. It glows in the dark!",
+S:"Volcanoes are full of sulfur, and lots of its compounds stink like rotten eggs.",
+Cl:"A poisonous green gas — but tiny amounts keep swimming pools clean.",
+Ar:"Argon comes from the Greek for “lazy”, because it refuses to react with anything.",
+K:"Bananas are famous for potassium. The pure metal bursts into purple flames in water!",
+Ca:"Your bones and teeth are packed with calcium.",
+Ti:"As strong as steel but much lighter — used in airplanes, bikes and spacecraft.",
+Cr:"Gives rubies their red color and makes chrome shiny.",
+Fe:"Earth’s core is mostly iron. Iron is also what makes your blood red.",
+Co:"Cobalt makes a deep blue color used in glass and pottery for thousands of years.",
+Ni:"Magnetic! The US 5-cent “nickel” coin is actually mostly copper.",
+Cu:"Copper turns green over time — that’s why the Statue of Liberty is green.",
+Zn:"A zinc coating keeps steel from rusting. It’s called galvanizing.",
+Ga:"Melts at 29.8°C — it would melt in your hand!",
+Ge:"Mendeleev predicted germanium (he called it “eka-silicon”) years before anyone found it.",
+As:"A famous poison in old mystery novels.",
+Se:"Brazil nuts are packed with selenium.",
+Br:"One of only two elements that are liquid at room temperature. Its name means “stench”!",
+Kr:"Not Superman’s kryptonite! Its name means “the hidden one” in Greek.",
+Rb:"Rubidium means “deep red” — from the red lines in its light.",
+Sr:"Makes the red color in fireworks.",
+Y:"One of FOUR elements named after the same tiny village in Sweden: Ytterby!",
+Zr:"Sparkly fake diamonds (cubic zirconia) are made from zirconium.",
+Tc:"The first element ever made artificially by humans, back in 1937.",
+Pd:"Palladium can soak up 900 times its own volume of hydrogen gas, like a metal sponge.",
+Ag:"The best conductor of electricity of all the elements.",
+In:"Named after the indigo color of its flame. There’s some in almost every touchscreen.",
+Sn:"Below 13°C, tin can slowly crumble into gray powder. It’s called “tin pest”!",
+I:"Warm it and it turns into a purple vapor. It’s added to table salt to keep people healthy.",
+Xe:"Xenon gas is used in ion engines to push spacecraft through space.",
+Cs:"Atomic clocks use caesium atoms to keep almost perfect time.",
+Ba:"Barium makes the green in fireworks. Its name means “heavy”.",
+Nd:"Neodymium magnets are the strongest permanent magnets — they’re in headphones and electric cars.",
+Eu:"Europium makes euro banknotes glow red under UV light, to help catch fakes.",
+Gd:"Gadolinium is only magnetic when it’s cooler than about 20°C!",
+Tb:"Another element named after the village of Ytterby, Sweden.",
+Er:"Yep — also named after Ytterby, Sweden.",
+Yb:"Ytterbium: the fourth element named after Ytterby!",
+W:"The highest melting point of any metal: 3,422°C. The W comes from its old name, wolfram.",
+Os:"The densest element. A soda can full of osmium would weigh about 8 kg!",
+Ir:"A layer of iridium-rich clay helped prove that an asteroid wiped out the dinosaurs.",
+Pt:"Platinum is rarer than gold and doesn’t tarnish.",
+Au:"All the gold ever mined would fit in a cube about 22 meters on each side.",
+Hg:"The only metal that’s liquid at room temperature. Old thermometers used it.",
+Pb:"Romans made water pipes from lead. “Plumbing” comes from its Latin name, plumbum.",
+Bi:"Grows rainbow-colored staircase crystals and pushes magnets away.",
+Po:"Discovered by Marie Curie and named after her homeland, Poland.",
+Rn:"A radioactive gas that seeps up out of some rocks and soil.",
+Fr:"So radioactive that there’s only about 20–30 grams of it on the whole Earth at any moment.",
+Ra:"Radium glows in the dark. It was once (very badly!) used to paint glowing watch faces.",
+U:"Uranium is named after the planet Uranus, discovered just eight years earlier.",
+Np:"Named after Neptune — the planet after Uranus.",
+Pu:"Named after Pluto, keeping the planet theme going.",
+Am:"Tiny amounts of americium are inside many smoke detectors.",
+Cm:"Named after Marie and Pierre Curie.",
+Bk:"Named after Berkeley, California, where it was first made.",
+Cf:"Named after California.",
+Es:"Named after Albert Einstein.",
+Fm:"Named after physicist Enrico Fermi.",
+Md:"Named after Dmitri Mendeleev, who invented the periodic table.",
+Nh:"“Nihon” means Japan. It was the first element discovered in Asia.",
+Ts:"Named after the US state of Tennessee.",
+Og:"The heaviest element ever made. Only a handful of its atoms have ever existed."
+};
+const GEN={am:"A super-reactive alkali metal. Keep it far away from water!",ae:"An alkaline earth metal: reactive, but calmer than its column-1 neighbors.",tm:"A transition metal: tough, shiny and good at conducting electricity.",pt:"A post-transition metal, softer than its transition-metal cousins.",md:"A metalloid: half metal, half nonmetal, all weird.",nm:"A nonmetal. Nonmetals make up most of the air and most of living things.",ha:"A halogen. “Halogen” means “salt-maker”!",ng:"A noble gas: too fancy to react with almost anything.",la:"A lanthanide, or “rare earth”. They hide inside phones, magnets and screens.",ac:"An actinide. Every single actinide is radioactive.",un:"Superheavy and lab-made. Only a few atoms have ever existed, and they vanish in a blink."};
+
+/* ---------- tools ---------- */
+const TOOLS=[
+  {id:"water",name:"Water",emo:"💧",col:"#5ec8ff"},
+  {id:"acid",name:"Acid",emo:"🧪",col:"#a5f03c"},
+  {id:"fire",name:"Fire",emo:"🔥",col:"#ff7a1a"},
+  {id:"spark",name:"Electricity",emo:"⚡",col:"#ffd23f"},
+  {id:"ice",name:"Liquid N₂",emo:"❄️",col:"#bfe9ff"},
+  {id:"magnet",name:"Magnet",emo:"🧲",col:"#ff5a5a"}
+];
+const TOOL={};TOOLS.forEach(t=>TOOL[t.id]=t);
+const isTool=id=>!!TOOL[id];
+const nameOf=id=>isTool(id)?TOOL[id].name:EL[id].n;
+const label=ids=>ids.map(id=>isTool(id)?TOOL[id].emo+" "+TOOL[id].name:EL[id].n).join(" + ");
+
+/* ---------- secret recipes ---------- */
+/* id, keys, emoji, title, formula, fx, color, power, text, fact, clue */
+const BOOK=[
+["li_water",["Li+water"],"🫧","Lithium fizz","2Li + 2H₂O → 2LiOH + H₂",["fizz"],"#eaf2ff",2,"Lithium skates calmly across the water, fizzing out bubbles of hydrogen. It’s the gentlest troublemaker in column 1.","Lithium is so light it floats on water, and even on oil.","The lightest metal of all meets water. Start gentle!"],
+["na_water",["Na+water"],"💥","Sodium splash!","2Na + 2H₂O → 2NaOH + H₂",["fizz","boom"],"#ffd34d",3.5,"The sodium melts into a silver ball, zooms around hissing and popping, then BANG, a yellow flash!","Sodium is so reactive it’s stored under oil to keep it away from the moisture in air.","Element #11 REALLY hates getting wet."],
+["k_water",["K+water"],"💜","Purple fire water","2K + 2H₂O → 2KOH + H₂",["fizz","flame","boom"],"#c58bff",3.8,"Potassium bursts into lilac flames the instant it hits the water. The hydrogen it makes catches fire all by itself!","Bananas are famous for potassium, but there it’s safely locked inside compounds, not the wild pure metal.","Bananas contain it… but the pure metal + water = purple fire."],
+["cs_water",["Cs+water"],"🌋","MEGA BOOM","2Cs + 2H₂O → 2CsOH + H₂",["boom","flame"],"#7c7bff",5,"Caesium explodes the moment it touches water, so fast and hard that it can shatter the container!","Atomic clocks keep the world’s official time by counting caesium atoms vibrating 9,192,631,770 times every second.","The lower you go in column 1, the bigger the BOOM. Try #55 with water…"],
+["fr_water",["Fr+water"],"👻","Wait… where did it go?","",["vanish","radio"],"#7dff6a",3,"Francium sits at the very bottom of column 1, so it should be the wildest of all in water. But it’s so radioactive that nobody has ever collected enough to see it happen!","Half of any francium sample decays in about 22 minutes.","What happens at the VERY bottom of column 1 with water?"],
+["salt",["Na+Cl"],"🧂","Table salt!","2Na + Cl₂ → 2NaCl",["flame","salt"],"#ffe680",3.5,"An explosive metal and a poisonous green gas meet in a blinding yellow flare… and leave behind white crystals you sprinkle on fries!","Your body needs salt to send signals along your nerves.","Mix an explosive metal with a poisonous gas to make… something you put on fries."],
+["water",["H+O+spark","H+O+fire"],"💧","BANG! Water!","2H₂ + O₂ → 2H₂O",["boom"],"#5ec8ff",4,"The spark sets the two gases off with a loud bang. When it clears, there are tiny droplets of… water!","The Space Shuttle’s main engines burned exactly this mix: liquid hydrogen and liquid oxygen.","Two invisible gases + a spark = the stuff you drink. (That’s 3 things in the flask!)"],
+["neon",["Ne+spark"],"🟠","Neon sign!","",["glow"],"#ff5a1f",2.5,"Zap the gas and it lights up in brilliant red-orange: the classic glowing sign.","Only the red-orange signs are real neon. Other colors use other gases or coated tubes.","Make a Las Vegas sign: gas #10 + electricity."],
+["xenon",["Xe+spark"],"🔵","Xenon blue","",["glow"],"#7fb0ff",2.5,"An icy blue-white glow fills the flask.","Xenon lamps light up movie projectors and camera flashes.","Want an icy blue-white glow? Zap gas #54."],
+["brass",["Cu+Zn"],"🎺","Brass","",["alloy"],"#d9a83a",2.5,"Melted together, copper and zinc turn into shiny golden brass.","Trumpets, trombones and door knobs are made of brass, and germs don’t survive long on it!","Make a trumpet: the reddish wire metal + element #30."],
+["bronze",["Cu+Sn"],"🥉","Bronze Age!","",["alloy"],"#b9773f",2.5,"Copper + tin = bronze, much harder than either metal on its own.","Bronze was such a big deal that a whole era of history, the Bronze Age (from around 3300 BC), is named after it.","Start an age of history! Copper + the metal that tin cans were named after."],
+["steel",["Fe+C","C+Fe+fire"],"🏗️","Steel","",["alloy","sparks"],"#9aa6b2",3,"A pinch of carbon makes iron much harder and stronger. You just made steel!","Most steel has less than 2% carbon. A tiny amount makes a huge difference.","Make what skyscrapers are built from: iron + a little pencil “lead”."],
+["stainless",["Cr+Fe"],"🍴","Stainless steel","",["alloy","shine"],"#cfd6dd",2.5,"Chromium mixed into iron makes a shiny metal that refuses to rust.","Chromium forms an invisible shield on the surface, which is why spoons and forks stay shiny for years.","Make rust-proof cutlery: iron + the shiny metal in “chrome”."],
+["rust",["Fe+water","Fe+O","Fe+O+water"],"🟤","Rust!","4Fe + 3O₂ → 2Fe₂O₃",["rust"],"#a0461f",2,"Slowly the iron turns flaky and orange-brown. Rust is iron + oxygen, and water speeds it up a lot.","The Eiffel Tower is repainted about every 7 years to keep it from rusting.","What happens to a bike left out in the rain?"],
+["mg_fire",["Mg+fire"],"⚪","Blinding white light","2Mg + O₂ → 2MgO",["flash","flame"],"#ffffff",3.5,"Magnesium burns with a dazzling white light, way too bright to look at!","Old-time photographers lit up their photos by burning magnesium powder. Poof, flash!","Before camera flashes existed, photographers burned metal #12. Try it!"],
+["sr_fire",["Sr+fire"],"🎆","Red firework","",["flame","sparks"],"#ff1a2e",3,"Strontium paints the flame a deep, rich red.","Strontium makes the red in fireworks and emergency road flares.","Fireworks need RED. Find it in column 2 and set it on fire."],
+["ba_fire",["Ba+fire"],"💚","Green firework","",["flame","sparks"],"#8bff4a",3,"Barium turns the flame a bright apple green.","“Barium” comes from the Greek word for “heavy”.","Fireworks also need GREEN. Column 2 again: the “heavy” one, #56."],
+["cu_fire",["Cu+fire"],"🩵","Blue-green flame","",["flame"],"#25e3c0",2.5,"Copper is reddish-orange… but its flame glows a gorgeous blue-green!","Copper slowly turns green outdoors. That’s why the Statue of Liberty is green.","Copper is reddish… but its flame isn’t. Set it on fire!"],
+["ga_fire",["Ga+fire"],"🫠","Melty metal","",["melt"],"#c9d4de",2,"Gallium melts into a silvery puddle at just 29.8°C. It would melt in your hand!","Pranksters make gallium spoons that melt when you stir hot tea.","There’s a metal that melts in your HAND. Warm up #31."],
+["hg_ice",["Hg+ice"],"🧊","Frozen mercury","",["freeze"],"#b8c4d0",2,"Mercury, normally a liquid, freezes into a solid silver lump at −39°C.","Mercury is the only metal that’s liquid at room temperature.","Freeze the only metal that’s liquid at room temperature."],
+["lox",["O+ice"],"🔵","Liquid oxygen","",["freeze"],"#8fd3ff",2.5,"Oxygen condenses into a beautiful pale BLUE liquid!","Liquid oxygen is magnetic. It will actually stick to a strong magnet…","Make the air turn blue: chill gas #8."],
+["lox_mag",["O+ice+magnet"],"🧲","Magnetic liquid!","",["freeze","magnet"],"#8fd3ff",3,"The blue liquid oxygen clings to the magnet like a sticky bridge. A magnetic liquid!","Oxygen molecules have unpaired electrons that act like tiny magnets.","Liquid oxygen has a secret power. Bring a magnet (3 things in the flask!)"],
+["fe_magnet",["Fe+magnet"],"🧲","Snap!","",["magnet"],"#9aa6b2",2,"CLACK! The iron jumps straight to the magnet.","There’s about 4 grams of iron in your body, mostly in your blood. Not enough to stick to the fridge, though!","The classic: the metal in your blood + a magnet."],
+["bi_magnet",["Bi+magnet"],"🙅","Magnet repeller","",["repel"],"#e3a1ff",2.5,"Bismuth gently pushes AWAY from the magnet. It’s “diamagnetic”!","Bismuth grows rainbow-colored staircase crystals.","One metal pushes magnets AWAY. It’s #83, and it makes rainbow crystals."],
+["au_acid",["Au+acid"],"👑","Gold doesn’t care","",["shine"],"#ffd700",2,"Nothing happens! The gold just sits there, shining smugly. Ordinary acids can’t touch it.","To dissolve gold you need “aqua regia” (royal water), a mix of two strong acids.","Pirate treasure vs. acid. Who wins?"],
+["xef2",["Xe+F"],"😱","The “impossible” compound","Xe + F₂ → XeF₂",["glow","salt"],"#e8f4ff",3,"Noble gases aren’t supposed to react… but fluorine is such a bully that it forces xenon to bond, making clear crystals!","Chemists thought this was impossible until 1962, when the first noble gas compounds were made.","Noble gases never react… unless the biggest bully on the table (#9) shows up."],
+["ammonia",["N+H"],"🌱","Ammonia (plant food!)","N₂ + 3H₂ → 2NH₃",["fizz","smoke"],"#e8f7ff",2.5,"Nitrogen + hydrogen = ammonia, the key ingredient in fertilizer. (Real factories need huge pressure, heat and a catalyst.)","This reaction, the Haber process, makes so much fertilizer that it helps feed about half the people on Earth!","Make plant food out of thin air: two gases from the top rows."],
+["co2",["C+O"],"🥤","Fizzy drink gas","C + O₂ → CO₂",["smoke","fizz"],"#d8e0e8",2.5,"Carbon combines with oxygen to make carbon dioxide: the bubbles in soda!","You breathe out about 1 kg of CO₂ every day. Plants breathe it in. Teamwork!","Make the bubbles in soda: the element of life + the one you breathe."],
+["sand",["Si+O"],"🏖️","Sand (and glass!)","Si + O₂ → SiO₂",["salt"],"#f0d9a0",2.5,"Silicon + oxygen = silicon dioxide: sand! Melt it really hot and you get glass.","Oxygen and silicon are the two most common elements in Earth’s crust.","Make a beach: the computer-chip element + oxygen."],
+["nak",["Na+K"],"🌊","Liquid metal mashup","",["melt"],"#cfd8e0",3,"Two SOLID metals touch… and turn into a LIQUID metal at room temperature!","This alloy, called NaK, has been used to cool nuclear reactors.","Two solid metals that become a LIQUID when mixed. Both are in column 1."],
+["amalgam",["Au+Hg"],"🪞","Gold amalgam","",["alloy"],"#e8d890",2.5,"The liquid mercury swallows the gold, dissolving it into a silvery paste.","Old-time gold miners used mercury to collect tiny gold flakes, which poisoned rivers.","Liquid metal that eats gold?! Try it."],
+["ga_al",["Al+Ga"],"🥫","Aluminium crumbles!","",["crumble"],"#c0c8d0",3,"Gallium sneaks between aluminium’s crystals and makes the metal as weak as wet paper. Poke it and it crumbles!","That’s why airlines treat gallium as dangerous cargo: planes are made of aluminium!","One metal can make aluminium fall apart. It’s the one that melts in your hand."],
+["nitinol",["Ni+Ti"],"🔁","Memory metal","",["alloy"],"#b8bcc8",2.5,"Nickel + titanium = nitinol, a metal that “remembers” its shape. Bend it, warm it, and it springs back!","Nitinol is used in bendy glasses frames and braces wires.","Make a metal with a memory: #28 + #22."],
+["chip",["Si+spark"],"💻","Computer brain","",["zap","glow"],"#6a8cff",2.5,"Silicon conducts just a little: it’s a SEMI-conductor. That in-between-ness is why the billions of tiny switches in computer chips are made of it.","Silicon Valley in California is named after this element!","Build a computer brain: zap the element Silicon Valley is named after."],
+["ozone",["O+O+O"],"🌍","Ozone","3O₂ → 2O₃",["glow"],"#a8d8ff",2.5,"Three oxygen atoms team up to make ozone, the gas layer that shields Earth from the Sun’s UV rays.","You can sometimes smell ozone after a thunderstorm: sharp and fresh.","Oxygen × 3 = Earth’s sunscreen."],
+["zn_acid",["Zn+acid"],"🫧","Hydrogen bubbles","Zn + 2HCl → ZnCl₂ + H₂",["fizz"],"#d9f0ff",2,"The zinc fizzes like crazy, bubbling out hydrogen gas.","Hydrogen is the lightest element, and the most common one in the whole universe.","Make bubbles of the lightest gas in the universe: metal #30 + acid."],
+["lightning",["N+O+spark"],"⛈️","Lightning in a bottle","N₂ + O₂ → 2NO",["zap","smoke"],"#c9a34a",3,"The spark forces nitrogen and oxygen to combine into brownish nitrogen oxides, exactly what lightning does in the sky!","Rain washes these down to the ground, where they act as natural fertilizer.","Recreate a thunderstorm: the air’s two main gases + electricity."],
+["tarnish",["Ag+S"],"🖤","Tarnish","2Ag + S → Ag₂S",["rust"],"#3a3a3a",2,"The silver turns black! That’s silver sulfide, the same tarnish on old silverware.","Eggs contain sulfur, which is why silver egg spoons tarnish so fast.","Why does silverware turn black? Silver + the stinky yellow element."],
+["p_glow",["P+O"],"✨","Glows in the dark","",["glow"],"#9dff9d",2.5,"White phosphorus reacts slowly with oxygen and glows an eerie green in the dark.","Its name means “light-bringer”. It was discovered in 1669 by a man boiling down buckets of pee.","An element that glows in the dark, discovered by boiling pee!"],
+["s_fire",["S+fire"],"🔵","Spooky blue flame","S + O₂ → SO₂",["flame","smoke"],"#3b6cff",2.5,"Sulfur melts into a blood-red liquid and burns with a ghostly blue flame, giving off a sharp, choking smell.","Volcanoes are full of sulfur. In old stories it’s called “brimstone”.","The stinky yellow element burns a spooky color."],
+["w_fire",["W+fire"],"💪","Unmeltable!","",["flame","shine"],"#ffcc66",2,"Your fire isn’t even close. Tungsten melts at 3,422°C, the highest of any metal.","Old light bulbs used tungsten wire because it can glow white-hot without melting.","Find the metal that laughs at fire. (Its symbol is W!)"],
+["electrum",["Ag+Au"],"🪙","Electrum","",["alloy","shine"],"#efd98a",2.5,"Gold + silver melt together into pale-gold electrum.","Some of the very first coins, made around 600 BC, were electrum.","Make the world’s first coins from the two treasure metals."]
+];
+const EXTRA={
+  sand:{crystal:"#e8c57a",prod:"SiO₂",ps:"sink",ptag:"sand!"},
+  tarnish:{crystal:"#2b2b2b",prod:"Ag₂S",ps:"sink",ptag:"black tarnish"},
+  lightning:{smoke:"rgba(201,163,74,.75)",prod:"NO₂",ps:"heavy",ptag:"brown gas sinks"},
+  xef2:{crystal:"#f4fbff",prod:"XeF₂",ps:"sink",ptag:"crystals!"},
+  s_fire:{smoke:"rgba(230,230,200,.7)",prod:"SO₂",ps:"heavy",ptag:"heavier than air"},
+  li_water:{prod:"H₂",ps:"gas",ptag:"hydrogen escapes!"},
+  salt:{prod:"NaCl",ps:"sink",ptag:"salt crystals!"},
+  water:{prod:"H₂O",ps:"liquid",ptag:"real water!"},
+  brass:{prod:"brass",ps:"sink",ptag:"brass ingot"},
+  bronze:{prod:"bronze",ps:"sink",ptag:"bronze lump"},
+  steel:{prod:"steel",ps:"sink",ptag:"steel bar"},
+  stainless:{prod:"steel",ps:"sink",ptag:"rust-proof!"},
+  mg_fire:{prod:"MgO",ps:"sink",ptag:"white ash"},
+  ammonia:{prod:"NH₃",ps:"gas",ptag:"lighter than air!"},
+  co2:{prod:"CO₂",ps:"heavy",ptag:"heavier than air!"},
+  nak:{prod:"NaK",ps:"liquid",ptag:"liquid metal!"},
+  amalgam:{prod:"AuHg",ps:"sink",ptag:"silvery paste"},
+  nitinol:{prod:"NiTi",ps:"sink",ptag:"memory wire"},
+  ozone:{prod:"O₃",ps:"mid",ptag:"ozone!"},
+  zn_acid:{prod:"H₂",ps:"gas",ptag:"hydrogen escapes!"},
+  electrum:{prod:"AuAg",ps:"sink",ptag:"first coin!"},
+  lox:{prod:"O₂",ps:"liquid",ptag:"liquid oxygen!"}
+};
+const RECIPES=BOOK.map(([id,keys,emo,title,formula,fx,color,power,text,fact,hint])=>Object.assign({id,keys,emo,title,formula,fx,color,power,text,fact,hint},EXTRA[id]||{}));
+const RMAP={},RK={};
+RECIPES.forEach(r=>{RMAP[r.id]=r;r.keys.forEach(k=>RK[norm(k)]=r);});
+
+/* ---------- reaction rules ---------- */
+const FLAME={Li:["#ff2a4f","crimson"],Na:["#ffb000","yellow-orange"],K:["#c58bff","lilac"],Rb:["#e0407e","red-violet"],Cs:["#7c7bff","blue-violet"],Ca:["#ff6a2a","orange-red"],B:["#3cff6a","bright green"],In:["#5b4dff","indigo"],Tl:["#5cff5c","vivid green"],Se:["#4c8dff","azure blue"],Zn:["#9effe0","pale blue-green"],Mo:["#c8ff9a","yellow-green"]};
+const GLOW={H:["#d36cff","pinky-purple"],He:["#ffb38a","peachy pink"],Ar:["#b57bff","lavender"],Kr:["#e6ecff","ghostly white"],Rn:["#ff4060","red"],N:["#b07bff","purple-pink"],
+  Na:["#ffb000","orange-yellow","As a hot vapor, sodium glows orange-yellow: the color of old-fashioned street lights!"],
+  Hg:["#9fc4ff","blue-white","Mercury vapor glows blue-white when zapped. Old fluorescent tubes have mercury vapor inside!"]};
+const HAL={F:"fluoride",Cl:"chloride",Br:"bromide",I:"iodide",At:"astatide"};
+const ACIDN={F:"hydrofluoric acid",Cl:"hydrochloric acid",Br:"hydrobromic acid",I:"hydroiodic acid"};
+const ACTIVE=new Set("Be Mg Al Zn Fe Ni Sn Pb Cr Mn Co Cd Sc Y Ga In Tl".split(" "));
+const NOBLE=new Set("Cu Ag Au Pt Pd Rh Ir Os Ru Re Hg".split(" "));
+const ALLOY={"Pb+Sn":["🔧","Solder","Tin and lead melt together easily. Solder glues electronic parts onto circuit boards (these days, mostly without the lead)."],
+  "Au+Cu":["💍","Rose gold","Gold + copper make a pinkish gold that’s popular in jewelry."],
+  "Cu+Ni":["🪙","Cupronickel","This silvery alloy is used in loads of coins. The US “nickel” is 75% copper!"],
+  "Fe+Ni":["📏","Invar","An alloy that barely grows when it heats up, perfect for precise clocks and instruments."],
+  "Al+Cu":["✈️","Duralumin","Light and strong: early airplanes and zeppelins were made of it."],
+  "Ag+Cu":["🍴","Sterling silver","92.5% silver + copper makes silver tough enough for jewelry and cutlery."],
+  "Co+Cr":["🦾","Stellite","Super tough and heat-proof, used for saw teeth and jet engine parts."],
+  "Au+Pd":["💍","White gold","Gold mixed with palladium turns silvery-white."],
+  "Ga+In":["🌊","Liquid metal","Gallium + indium make a metal that’s LIQUID at room temperature!"],
+  "Al+Mg":["🎆","Magnalium","Used in fireworks to make crackling, glittering sparks."],
+  "Ir+Pt":["📏","Platinum-iridium","The old official kilogram, a metal cylinder kept near Paris, was made of this!"]};
+const ALLOYS={};Object.keys(ALLOY).forEach(k=>ALLOYS[norm(k)]=ALLOY[k]);
+const BOILS={H:"−253°C",He:"−269°C",Ne:"−246°C"};
+const FROZE={F:["a pale yellow liquid",false],Cl:["pale yellow ice",true],Ar:["clear argon ice",true],Kr:["krypton ice",true],Xe:["xenon ice",true],Br:["dark red crystals",true],I:["even colder purple-black crystals",true]};
+
+const base=(used,o)=>Object.assign({used,power:1,fx:["meh"],color:"#cfe8ec"},o);
+function vanish(e,used){return base(used,{emo:"💨",title:"Poof! Gone.",text:`${e.n} is superheavy and lab-made. Only a handful of its atoms have ever existed, and they fall apart in a fraction of a second. Nothing to mix!`,fx:["vanish"],power:1.2});}
+function radio(e,used){return base(used,{emo:"☢️",title:`${e.n} is radioactive!`,text:`Click-click-click! Your Geiger counter goes wild. ${e.n} is radioactive, so its atoms are slowly breaking apart and shooting out radiation. Real labs handle it behind thick shielding.`,fx:["radio"],color:"#7dff6a",power:2});}
+
+function elTool(e,t){
+  const s=e.s,n=e.n,c=e.c,low=n.toLowerCase(),used=[s,t];
+  const R=o=>base(used,o);
+  if(e.z>=104)return vanish(e,used);
+  if(isRad(e)&&!(s==="Rn"&&t==="spark"))return radio(e,used);
+  if(t==="water"){
+    if(c==="am")return R({emo:"💥",title:`${n} boom!`,text:`${n} explodes on contact with water, ripping out hydrogen that catches fire instantly. The lower in column 1, the wilder it gets!`,fx:["fizz","boom"],color:"#ff9a6a",power:4.2});
+    if(c==="ae"){
+      if(s==="Be")return R({emo:"😐",title:"Nothing much",text:"Beryllium is protected by a super-thin skin of oxide, so water can’t get at it.",power:.5});
+      if(s==="Mg")return R({emo:"🫧",title:"Tiny bubbles",text:"Magnesium barely fizzes in cold water. Try acid instead, or set it on fire!",fx:["fizz"],power:1.2});
+      return R({emo:"🫧",title:`${n} fizz`,formula:`${s} + 2H₂O → ${s}(OH)₂ + H₂`,text:`${n} fizzes steadily, bubbling out hydrogen and turning the water cloudy.`,fx:["fizz"],color:"#f2f7ff",power:2.2,prod:"H₂",ps:"gas",ptag:"hydrogen escapes!"});
+    }
+    if(s==="F")return R({emo:"😤",title:"Fluorine attacks water!",text:"Fluorine is so aggressive it rips water molecules apart, releasing oxygen and making a nasty acid.",fx:["fizz","smoke"],color:"#f6ffb0",power:3});
+    if(s==="Cl")return R({emo:"🏊",title:"Swimming pool water",text:"Some chlorine dissolves, and the water smells just like a swimming pool. It kills germs!",fx:["smoke"],color:"#e8ffc0",power:1.5});
+    if(s==="P")return R({emo:"🛡️",title:"Safe and sound",text:"White phosphorus is actually stored UNDER water. In air, it can catch fire all by itself!",power:1});
+    if(s==="Br")return R({emo:"🟤",title:"Orange water",text:"A little bromine dissolves, turning the water orange-brown. And it stinks!",color:"#d87a2a",power:1.2});
+    if(s==="C")return R({emo:"🪵",title:"Charcoal floats",text:"Nothing happens chemically, but charcoal is full of tiny air pockets, so it floats.",power:.6});
+    if(e.st==="Gas")return R({emo:"🫧",title:`${n} bubbles out`,text:`${n} gas just bubbles up through the water and escapes.`,fx:["fizz"],color:"#e6f6ff",power:.9});
+    return R({emo:"💤",title:"Nothing happens",text:isMetal(e)?`${n} just sits on the bottom, wet and shiny. It isn’t reactive enough for plain water.`:`${n} just sits there getting wet.`,fx:["crickets"],power:0});
+  }
+  if(t==="acid"){
+    if(c==="am")return R({emo:"💥",title:"Acid chaos!",text:`${n} reacts even MORE violently with acid than with water. BANG!`,fx:["fizz","boom"],color:"#ffb36a",power:4.2});
+    if(ACTIVE.has(s)||c==="ae"||c==="la")return R({emo:"🫧",title:`${n} fizzes in acid`,formula:`${s} + acid → ${low} salt + H₂`,text:`${n} slowly dissolves while fizzing out bubbles of hydrogen gas.`,fx:["fizz"],color:"#e9ffd0",power:2,prod:"H₂",ps:"gas",ptag:"hydrogen escapes!"});
+    if(NOBLE.has(s))return R({emo:"😎",title:"Too noble for acid",text:`${n} ignores the acid. Metals like ${low} are called “noble metals” because they hardly react with anything.`,fx:["shine"],power:1});
+    if(isMetal(e))return R({emo:"🐌",title:"Slooow dissolve",text:`${n} has a tough protective skin, so plain acid barely affects it. Give it a few weeks…`,power:.8});
+    return R({emo:"💤",title:"Nothing happens",text:`Acids mostly attack metals. ${n} isn’t bothered.`,fx:["crickets"],power:0});
+  }
+  if(t==="fire"){
+    if(FLAME[s])return R({emo:"🔥",title:`A ${FLAME[s][1]} flame!`,text:`${n} turns the flame ${FLAME[s][1]}. Every element has its own flame color, and that’s how fireworks get their colors!`,fx:["flame"],color:FLAME[s][0],power:2.6});
+    if(s==="H")return R({emo:"🔥",title:"Whoosh!",formula:"2H₂ + O₂ → 2H₂O",text:"Hydrogen burns with an almost invisible pale blue flame, and the only thing it makes is… water vapor!",fx:["flame","boom"],color:"#9fd0ff",power:3});
+    if(s==="O")return R({emo:"🔥",title:"Fire goes WILD",text:"Pure oxygen makes fire burn much hotter and brighter. Fire needs oxygen to live!",fx:["flame"],color:"#ffd36a",power:2.5});
+    if(s==="P")return R({emo:"🔥",title:"Instant flare-up",text:"Phosphorus flares up bright yellow-white and puffs out thick white smoke. That’s why match heads contain phosphorus!",fx:["flame","smoke"],color:"#fff3b0",power:3});
+    if(s==="Fe")return R({emo:"🎇",title:"Sparkler!",text:"Iron filings fizz out golden sparks in a flame. That’s the secret of birthday sparklers!",fx:["sparks"],color:"#ffc04a",power:2.6});
+    if(s==="Al"||s==="Ti")return R({emo:"🎇",title:"Silver sparks",text:`Powdered ${low} throws bright white sparks. Fireworks use it for glitter effects!`,fx:["sparks"],color:"#ffffff",power:2.6});
+    if(s==="C")return R({emo:"♨️",title:"Glowing charcoal",text:"Carbon glows orange-red like barbecue charcoal, slowly burning into carbon dioxide.",fx:["glow","smoke"],color:"#ff6a2a",power:2});
+    if(s==="Hg")return R({emo:"☠️",title:"Toxic fumes!",text:"Heated mercury turns into invisible, very poisonous vapor. Real chemists never do this in the open!",fx:["smoke"],color:"#b8c4d0",power:2});
+    if(s==="I")return R({emo:"🟣",title:"Purple vapor",text:"Iodine turns into a gorgeous violet gas when you warm it up.",fx:["smoke"],color:"#9b4dff",smoke:"rgba(155,77,255,.7)",power:2.5});
+    if(s==="Br")return R({emo:"🟤",title:"Red-brown fumes",text:"Bromine boils at just 59°C into choking red-brown fumes.",fx:["smoke"],color:"#b5481f",smoke:"rgba(181,72,31,.7)",power:2});
+    if(s==="Sn"||s==="Pb"||s==="Bi")return R({emo:"🫠",title:`${n} melts`,text:`${n} has a low melting point, so it melts into a shiny silver puddle.`,fx:["melt"],color:"#c9d0d6",power:1.6});
+    if(c==="ng"||s==="N")return R({emo:"🧯",title:"Fire goes out!",text:`${n} doesn’t burn and pushes the oxygen away, so the flame sputters out.`,fx:["smoke"],power:1.5});
+    if(s==="F")return R({emo:"😈",title:"Fluorine fire",text:"Fluorine is so reactive it can make things burn that normally never would, even some metals and glass!",fx:["flame"],color:"#f6ff8a",power:3});
+    if(isMetal(e))return R({emo:"🌡️",title:`Hot ${low}`,text:`${n} gets hot and starts glowing red. Metals need a LOT of heat before anything exciting happens.`,fx:["glow"],color:"#ff7a3a",power:1});
+    return R({emo:"🌡️",title:"It gets warm",text:`${n} warms up. Nothing too dramatic.`,power:.5});
+  }
+  if(t==="spark"){
+    if(GLOW[s])return R({emo:"🌈",title:`${n} glows ${GLOW[s][1]}!`,text:GLOW[s][2]||`Electricity excites the ${low} atoms, and they give off ${GLOW[s][1]} light. Every gas has its own glow color!`,fx:["glow"],color:GLOW[s][0],power:2.6});
+    if(s==="C")return R({emo:"✏️",title:"Pencil conducts!",text:"Graphite (pencil “lead”) is a nonmetal that conducts electricity. You can draw a working circuit with a pencil!",fx:["zap"],color:"#566",power:2});
+    if(s==="Ag")return R({emo:"🏆",title:"Champion conductor",text:"Silver conducts electricity better than any other element. It’s just too expensive for most wires!",fx:["zap"],color:"#e8eef2",power:2});
+    if(s==="Cu")return R({emo:"🔌",title:"Wire metal",text:"Electricity zips straight through copper. That’s why most wires in your home are copper.",fx:["zap"],color:"#e09060",power:2});
+    if(isMetal(e))return R({emo:"⚡",title:"Zzzt! It conducts",text:`Electricity flows straight through ${low}. All metals conduct!`,fx:["zap"],color:"#ffe14a",power:1.5});
+    if(c==="md")return R({emo:"⚡",title:"Semiconductor",text:`${n} is a metalloid, so it conducts a little bit. Handy for electronics!`,fx:["zap"],power:1.5});
+    if(s==="O")return R({emo:"⚡",title:"Fresh-air smell",text:"Sparks in oxygen make a little ozone, that sharp clean smell after a thunderstorm. (Try three oxygens together…)",fx:["zap"],color:"#cfe8ff",power:1.5});
+    return R({emo:"🚫",title:"Insulator",text:`${n} doesn’t conduct electricity. The spark just fizzles.`,power:.5});
+  }
+  if(t==="ice"){
+    if(s==="N")return R({emo:"🙃",title:"More liquid nitrogen",text:"Liquid nitrogen IS nitrogen. You just made… more liquid nitrogen. Congrats?",fx:["freeze"],color:"#dff4ff",power:1});
+    if(BOILS[s])return R({emo:"🥶",title:"Still a gas!",text:`Liquid nitrogen (−196°C) isn’t cold enough! ${n} stays a gas until ${BOILS[s]}.`,fx:["freeze"],color:"#e6f6ff",power:1});
+    if(FROZE[s])return R({emo:"🧊",title:FROZE[s][1]?`Frozen ${low}!`:`Liquid ${low}!`,text:`At −196°C, ${low} turns into ${FROZE[s][0]}.`,fx:["freeze"],color:"#f0f8d0",power:2});
+    if(s==="Sn")return R({emo:"🦠",title:"Tin pest!",text:"Super-cold tin can slowly crumble into gray powder. It’s called “tin pest” and it’s a real thing!",fx:["freeze","crumble"],color:"#b8c0c8",power:2.2});
+    if(s==="Ga")return R({emo:"🧊",title:"Frozen solid",text:"Gallium freezes into a crystal. Fun fact: unlike most metals, gallium EXPANDS when it freezes, just like water.",fx:["freeze"],color:"#c9d4de",power:1.8});
+    return R({emo:"🥶",title:"Brrr!",text:`${n} gets super cold and frosty. ${isMetal(e)?"Lots of metals get brittle when they’re this cold.":"It’s chilly, but nothing else changes."}`,fx:["freeze"],color:"#e4f6ff",power:1});
+  }
+  if(t==="magnet"){
+    if(s==="Co"||s==="Ni")return R({emo:"🧲",title:"Snap!",text:`${n} is “ferromagnetic”, so it leaps onto the magnet just like iron does.`,fx:["magnet"],color:"#9aa4ae",power:2.5});
+    if(s==="Gd")return R({emo:"🧲",title:"Sticky… if it’s cool",text:"Gadolinium sticks to magnets only below about 20°C. On a hot day, it lets go!",fx:["magnet"],color:"#c8d0d8",power:2.5});
+    if(s==="Nd")return R({emo:"🧲",title:"Magnet maker",text:"Pure neodymium isn’t very magnetic, but mixed with iron and boron it makes the strongest permanent magnets in the world.",fx:["magnet"],color:"#c8d0d8",power:2});
+    if(s==="O")return R({emo:"🤔",title:"Almost nothing…",text:"Oxygen gas is very slightly magnetic, but you’d never notice. Maybe if you made it into a liquid first? 😉",power:1});
+    if(s==="C")return R({emo:"🙃",title:"Floaty graphite",text:"Graphite is weakly repelled by magnets. A special kind can even levitate above strong magnets!",fx:["repel"],color:"#666",power:1.6});
+    if(s==="Cu"||s==="Al")return R({emo:"🐢",title:"Not magnetic… but",text:`${n} won’t stick to a magnet. But drop a strong magnet through a ${low} pipe and it falls in slow motion!`,power:1.5});
+    return R({emo:"🤷",title:"Ignores the magnet",text:`${n} isn’t magnetic. Most elements aren’t!`,fx:["crickets"],power:0});
+  }
+  return R({emo:"🤷",title:"Hmm",text:"Nothing happened.",power:0});
+}
+
+const TT={"fire+water":["☁️","Steam!","The fire boils the water into a cloud of steam. Ssssss…",["smoke"],"#e8f4ff",1.5,["H₂O","gas","steam rises!"]],
+  "ice+water":["🧊","Instant ice","Liquid nitrogen freezes the water solid in seconds.",["freeze"],"#dff4ff",1.5],
+  "fire+ice":["🌫️","Spooky fog","The liquid nitrogen boils away into a rolling white fog. Very Halloween.",["smoke","freeze"],"#eef8ff",1.5],
+  "spark+water":["⚡","Electrolysis!","Electricity splits water into bubbles of hydrogen and oxygen. (It works better with a pinch of salt.)",["zap","fizz"],"#5ec8ff",2,["H₂ + O₂","gas","gas bubbles!"]],
+  "acid+water":["🧪","Diluted acid","Chemist rule: always add acid to water, never water to acid, or it can spit!",["fizz"],"#d8ff9a",1],
+  "acid+fire":["♨️","Acid fumes","Heating acid makes nasty fumes. Real labs do this inside a fume hood!",["smoke"],"#e9ffb0",1],
+  "fire+spark":["🔥","More fire","A spark plus fire is… still just fire.",["flame"],"#ff8a2a",1],
+  "acid+ice":["🧊","Frozen acid","The acid freezes into a slushy green lump.",["freeze"],"#e6ffd0",1],
+  "ice+spark":["❄️","Cold zap","Liquid nitrogen doesn’t conduct electricity. The spark has nowhere to go.",["zap"],"#dff4ff",.6],
+  "acid+spark":["🫧","Super electrolysis","Acid helps water conduct electricity, so bubbles of hydrogen and oxygen stream out!",["fizz","zap"],"#e9ffd0",2,["H₂ + O₂","gas","gas bubbles!"]],
+  "fire+magnet":["🧲","Magnet meltdown","Heat a magnet enough and it loses its magnetism! That temperature is called the Curie point.",["glow"],"#ff7a3a",1.5]};
+function toolTool(a,b){
+  const k=norm(a+"+"+b),v=TT[k],used=[a,b];
+  if(v)return base(used,Object.assign({emo:v[0],title:v[1],text:v[2],fx:v[3],color:v[4],power:v[5]},v[6]?{prod:v[6][0],ps:v[6][1],ptag:v[6][2]}:{}));
+  if(a===b)return base(used,{emo:TOOL[a].emo,title:`Double ${TOOL[a].name.toLowerCase()}`,text:`Twice the ${TOOL[a].name.toLowerCase()}! Still needs an element from the table to get interesting.`,power:.2});
+  return base(used,{emo:"🤷",title:"Not much",text:"Those two don’t do much together. Add an element from the table!",fx:["crickets"],power:0});
+}
+
+function elEl(a,b){
+  const used=[a.s,b.s],R=o=>base(used,o);
+  if(a.z>=104||b.z>=104)return vanish(a.z>=104?a:b,used);
+  if(a.s===b.s){
+    if(a.s==="O")return R({emo:"🌬️",title:"O₂: plain air",text:"Two oxygen atoms make O₂, the oxygen you breathe. What if you added a THIRD one? 🤔",power:1});
+    if(a.s==="C")return R({emo:"💎",title:"Double carbon",text:"Still just carbon. But squeeze carbon REALLY hard and hot, deep underground, and you get diamonds!",fx:["shine"],power:1});
+    if(a.s==="H")return R({emo:"🎈",title:"H₂",text:"Hydrogen atoms always pair up like this. H₂ is so light it was once used to float giant airships.",power:.8});
+    return R({emo:"👯",title:`Double ${a.n.toLowerCase()}`,text:`It’s still just ${a.n.toLowerCase()}. Twice as much, zero reaction.`,power:.2});
+  }
+  const other=e=>e===a?b:a;
+  const find=f=>f(a)?a:f(b)?b:null;
+  const rad=find(isRad);
+  if(rad)return radio(rad,used);
+  const ng=find(e=>e.c==="ng");
+  if(ng){const o=other(ng);
+    if(ng.s==="Kr"&&o.s==="F")return R({emo:"😮",title:"Krypton gets bullied",formula:"Kr + F₂ → KrF₂",text:"Fluorine forces krypton into a compound too, but it’s so unstable it falls apart above −78°C.",fx:["salt"],color:"#f4fbff",power:2.5});
+    return R({emo:"💅",title:"Too fancy to react",text:`${ng.n} is a noble gas. It basically refuses to react with ${o.n.toLowerCase()}. So snobby!`,fx:["crickets"],power:.3});}
+  const H=find(e=>e.s==="H");
+  if(H){const o=other(H);
+    if(o.s==="O")return R({emo:"🤔",title:"Waiting for a spark…",text:"Hydrogen and oxygen mix together happily, but nothing happens… yet. They need something to get them started. Hint: ⚡ or 🔥",power:1});
+    if(o.c==="ha")return R({emo:"🧪",title:ACIDN[o.s]?ACIDN[o.s][0].toUpperCase()+ACIDN[o.s].slice(1):"An acid",formula:`H₂ + ${o.s}₂ → 2H${o.s}`,text:`Hydrogen + ${o.n.toLowerCase()} makes H${o.s} gas, which dissolves in water to make ${ACIDN[o.s]||"an acid"}.${o.s==="Cl"?" Your stomach uses hydrochloric acid to digest food!":""}`,fx:["smoke","fizz"],color:"#e9ffd0",power:2.5});
+    if(o.s==="C")return R({emo:"🐄",title:"Methane",formula:"C + 2H₂ → CH₄",text:"Carbon + hydrogen = methane, the natural gas that cooks food on gas stoves. Cows burp out tons of it!",fx:["smoke"],color:"#e8f0e8",power:2.5,prod:"CH₄",ps:"gas",ptag:"lighter than air!"});
+    if(o.s==="S")return R({emo:"🥚",title:"Rotten egg gas",formula:"H₂ + S → H₂S",text:"Hydrogen sulfide: possibly the stinkiest smell in chemistry. Rotten eggs!",fx:["smoke"],color:"#e8e6a0",smoke:"rgba(220,215,140,.7)",power:2.5,prod:"H₂S",ps:"heavy",ptag:"stinky & heavy"});
+    if(o.s==="Pd")return R({emo:"🧽",title:"Metal sponge",text:"Palladium soaks up hydrogen like a sponge: up to 900 times its own volume!",fx:["fizz"],color:"#dfe6ec",power:2.4});
+    if(o.c==="am"||o.c==="ae")return R({emo:"🧂",title:`${o.n} hydride`,text:"The metal grabs the hydrogen and makes a salt-like powder called a hydride.",fx:["salt"],color:"#f2f2f2",power:1.6});
+    return R({emo:"🦗",title:"No reaction",text:`Hydrogen just floats around the ${o.n.toLowerCase()}. Nothing happens.`,fx:["crickets"],power:0});}
+  const hal=find(e=>e.c==="ha");
+  if(hal){const o=other(hal),hn=HAL[hal.s]||"halide";
+    if(o.c==="am"||o.c==="ae"){const f=o.c==="am"?o.s+hal.s:o.s+hal.s+"₂",big=hal.s==="F";
+      return R({emo:"🧂",title:`${o.n} ${hn}`,formula:f,text:`A burst of light and heat, then white crystals of a brand-new salt! Metals from the far left + halogens from the right always make salts. “Halogen” even means “salt-maker”.`,fx:big?["boom","salt"]:["flame","salt"],color:"#fff8d0",power:big?4:3,prod:f,ps:"sink",ptag:"salt crystals!"});}
+    if(isMetal(o))return R({emo:"🧱",title:`${o.n} ${hn}`,text:`The ${hal.n.toLowerCase()} attacks the ${o.n.toLowerCase()} and forms a crusty new salt.`,fx:["smoke","salt"],color:"#e8e0c0",crystal:o.s==="Cu"?"#2fae9a":o.s==="Fe"?"#c9a04a":"#f0f0e8",power:2});
+    if(o.c==="ha")return R({emo:"🤜",title:"Halogen team-up",text:(hal.s==="F"&&o.s==="Cl")||(o.s==="F"&&hal.s==="Cl")?"Chlorine + fluorine can make chlorine trifluoride, one of the most dangerous chemicals ever. It can set sand and concrete on fire!":"Two halogens can combine into weird “interhalogen” compounds.",fx:["smoke"],color:"#f6ffb0",power:2});
+    if(hal.s==="F")return R({emo:"😈",title:"Fluorine attack",text:`Fluorine attacks almost everything, including ${o.n.toLowerCase()}. It’s the most reactive element of all!`,fx:["smoke","flame"],color:"#f6ff8a",power:2.5});
+    return R({emo:"🦗",title:"No reaction",text:`${hal.n} and ${o.n.toLowerCase()} don’t do much at room temperature.`,fx:["crickets"],power:0});}
+  const O=find(e=>e.s==="O");
+  if(O){const o=other(O),ol=o.n.toLowerCase();
+    if(o.c==="am"||o.c==="ae")return R({emo:"🌫️",title:"Instant tarnish",text:`Shiny ${ol} instantly goes dull as a crust of ${ol} oxide forms. Add fire to see it really burn!`,fx:["rust"],crystal:"#e8e2d8",color:"#e8e2d8",power:2});
+    if(o.s==="Cu")return R({emo:"🗽",title:"Copper oxide",text:"Copper turns black on the outside, and over many years it turns green. Hello, Statue of Liberty!",fx:["rust"],crystal:"#2f8f7a",color:"#2f8f7a",power:2});
+    if(o.s==="Al")return R({emo:"💎",title:"Invisible shield",text:"Aluminium instantly makes a super-thin, invisible oxide shield. Fun fact: rubies and sapphires are crystals of aluminium oxide!",fx:["shine"],power:2});
+    if(o.s==="S")return R({emo:"🌋",title:"Sulfur dioxide",formula:"S + O₂ → SO₂",text:"The sharp smell of a struck match, and a gas that volcanoes puff out.",fx:["smoke"],color:"#f0f0d0",power:2});
+    if(o.s==="N")return R({emo:"🌬️",title:"That’s just… air",text:"Nitrogen + oxygen = mostly just air! They need a huge jolt of energy to react. Like… lightning? ⚡",power:1});
+    if(NOBLE.has(o.s))return R({emo:"😎",title:"No rust here",text:`${o.n} hardly reacts with oxygen, which is why it stays shiny for centuries.`,fx:["shine"],power:.8});
+    if(isMetal(o))return R({emo:"🟫",title:`${o.n} oxide`,text:`Slowly, a layer of ${ol} oxide forms on the surface. Rust is just iron oxide!`,fx:["rust"],crystal:"#9a8a7a",color:"#9a8a7a",power:1.5});
+    return R({emo:"🔥",title:"Needs heat",text:`${o.n} and oxygen would combine if you heated them up. Try adding fire!`,power:.8});}
+  const S=find(e=>e.s==="S");
+  if(S&&isMetal(other(S))){const m=other(S);
+    if(m.s==="Fe")return R({emo:"🔴",title:"Iron sulfide",formula:"Fe + S → FeS",text:"Heat them together and the mixture glows red-hot all by itself, turning into a dark gray lump.",fx:["glow"],color:"#ff6a2a",power:2.5,prod:"FeS",ps:"sink",ptag:"iron sulfide"});
+    if(m.s==="Hg")return R({emo:"🎨",title:"Cinnabar",formula:"Hg + S → HgS",text:"A bright red mineral that people ground up into red paint (called vermilion) for thousands of years.",fx:["salt"],crystal:"#d8262e",color:"#d8262e",power:2.5,prod:"HgS",ps:"sink",ptag:"red cinnabar"});
+    if(m.s==="Zn")return R({emo:"🌟",title:"Glow-in-the-dark stuff",formula:"Zn + S → ZnS",text:"Zinc sulfide soaks up light and glows afterwards. It’s used in glow-in-the-dark toys!",fx:["glow"],color:"#9dff9d",power:2.5,prod:"ZnS",ps:"sink",ptag:"glows!"});
+    if(m.s==="Pb")return R({emo:"🪨",title:"Galena",text:"Lead sulfide is a shiny gray mineral called galena, the main ore lead comes from.",fx:["salt"],crystal:"#6a7078",power:2,prod:"PbS",ps:"sink",ptag:"galena"});
+    return R({emo:"🪨",title:`${m.n} sulfide`,text:"Metal + sulfur = a sulfide. Lots of the metal ores dug out of the ground are sulfides!",fx:["rust"],crystal:"#4a4a3a",power:1.5});}
+  const C=find(e=>e.s==="C");
+  if(C){const o=other(C);
+    if(o.s==="W")return R({emo:"🛠️",title:"Tungsten carbide",text:"Super-hard stuff used to make drill bits and tool tips.",fx:["shine"],power:2});
+    if(o.s==="Si")return R({emo:"🪚",title:"Silicon carbide",text:"Almost as hard as diamond! It’s used in sandpaper and grinding wheels.",fx:["shine"],power:2});
+    if(o.s==="Ca")return R({emo:"⛏️",title:"Calcium carbide",text:"Drip water on it and it makes a burnable gas. Old-time miners’ lamps worked this way!",fx:["smoke"],power:2});
+    if(isMetal(o))return R({emo:"🔩",title:`${o.n} carbide`,text:`At very high temperatures, carbon and ${o.n.toLowerCase()} make a carbide, usually super hard!`,fx:["shine"],power:1.2});}
+  if(isMetal(a)&&isMetal(b)){
+    const Hg=find(e=>e.s==="Hg");
+    if(Hg){const o=other(Hg);
+      if(o.s==="Fe")return R({emo:"🛡️",title:"Iron says no",text:"Mercury can’t dissolve iron at all. That’s why mercury is shipped in iron flasks!",fx:["crickets"],power:1});
+      return R({emo:"🪞",title:"Amalgam",text:`Mercury dissolves the ${o.n.toLowerCase()} into a silvery paste called an amalgam.`,fx:["alloy"],color:"#d0d6dc",power:2});}
+    const al=ALLOYS[norm(a.s+"+"+b.s)];
+    if(al)return R({emo:al[0],title:al[1],text:al[2],fx:["alloy"],color:"#d6c48a",power:2.4});
+    if(a.c==="am"&&b.c==="am")return R({emo:"🫠",title:"Soft and spicy",text:"Two alkali metals melt together into a soft, super-reactive alloy.",fx:["melt"],color:"#cfd8e0",power:1.6});
+    return R({emo:"⚙️",title:`${a.n}-${b.n.toLowerCase()} alloy`,text:"Melted together, the two metals mix into an alloy. Alloys are often stronger than either pure metal!",fx:["alloy"],color:"#bfc8d0",power:1.4});
+  }
+  return R({emo:"🦗",title:"No reaction",text:`${a.n} and ${b.n.toLowerCase()} just ignore each other. *crickets*`,fx:["crickets"],power:0});
+}
+
+function rule(p){
+  const[a,b]=p,ea=EL[a],eb=EL[b];
+  if(!ea&&!eb)return toolTool(a,b);
+  if(ea&&eb)return elEl(ea,eb);
+  return ea?elTool(ea,b):elTool(eb,a);
+}
+function withWatchers(r,ids){
+  const rest=ids.slice();
+  r.used.forEach(u=>{const i=rest.indexOf(u);if(i>-1)rest.splice(i,1);});
+  if(rest.length)r.note=`(The ${rest.map(id=>nameOf(id).toLowerCase()).join(" and ")} just watched. 👀)`;
+  return r;
+}
+function react(ids){
+  if(ids.length===1){const id=ids[0];return base(ids,{emo:"🧐",title:"Needs a partner",text:isTool(id)?`Just ${TOOL[id].name.toLowerCase()}. Add an element from the table!`:`Just ${EL[id].n.toLowerCase()} sitting there. Add another element or a lab tool, then mix!`,power:0});}
+  const ex=RK[norm(ids.join("+"))];
+  if(ex)return Object.assign({},ex,{used:ids.slice(),book:true});
+  const subs=[];
+  if(ids.length===3)for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)subs.push([ids[i],ids[j]]);
+  let best=null;
+  subs.forEach(s=>{const r=RK[norm(s.join("+"))];if(r&&(!best||r.power>best.power))best=Object.assign({},r,{used:s,book:true});});
+  if(best)return withWatchers(best,ids);
+  (ids.length===2?[ids]:subs).forEach(p=>{const r=rule(p);if(r&&(!best||r.power>best.power))best=r;});
+  return withWatchers(best,ids);
+}
+
+/* ---------- sound ---------- */
+let AC=null,soundOn=true;
+try{soundOn=localStorage.getItem("madlab.sound")!=="off";}catch(e){}
+function ac(){
+  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}
+  if(AC&&AC.state==="suspended")AC.resume().catch(()=>{});
+  return AC;
+}
+function nbuf(a){if(!a._nb){const n=a.sampleRate*2,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;a._nb=b;}return a._nb;}
+function noise(a,{t=0,dur=1,type="lowpass",f=800,f2=0,q=1,vol=.4}){
+  const T=a.currentTime+t,s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();
+  s.buffer=nbuf(a);fl.type=type;fl.frequency.setValueAtTime(f,T);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,T+dur);fl.Q.value=q;
+  g.gain.setValueAtTime(vol,T);g.gain.exponentialRampToValueAtTime(.001,T+dur);
+  s.connect(fl);fl.connect(g);g.connect(a.destination);s.start(T);s.stop(T+dur+.05);
+}
+function tone(a,{t=0,dur=.2,type="sine",f=440,f2=0,vol=.15}){
+  const T=a.currentTime+t,o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,T);if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+dur);
+  g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(vol,T+.01);g.gain.exponentialRampToValueAtTime(.0001,T+dur);
+  o.connect(g);g.connect(a.destination);o.start(T);o.stop(T+dur+.05);
+}
+const SND={
+  boom:a=>{noise(a,{dur:1.5,f:1200,f2:50,vol:.9});tone(a,{dur:.9,f:110,f2:30,vol:.5});},
+  fizz:a=>{noise(a,{dur:1.9,type:"highpass",f:3500,vol:.15});for(let i=0;i<9;i++)tone(a,{t:Math.random()*1.6,dur:.06,f:700+Math.random()*900,f2:1800,vol:.05});},
+  flame:a=>noise(a,{dur:1.3,type:"bandpass",f:250,f2:1600,q:.8,vol:.55}),
+  zap:a=>{for(let i=0;i<3;i++)tone(a,{t:i*.13,dur:.11,type:"sawtooth",f:1400,f2:120,vol:.09});},
+  glow:a=>{tone(a,{dur:1.7,f:220,vol:.07});tone(a,{dur:1.7,f:330,vol:.05});tone(a,{t:.2,dur:1.4,f:440,vol:.04});},
+  freeze:a=>{for(let i=0;i<10;i++)tone(a,{t:i*.08,dur:.25,f:2000+Math.random()*2500,vol:.035});},
+  magnet:a=>{noise(a,{dur:.09,type:"bandpass",f:2500,q:3,vol:.9});tone(a,{dur:.14,f:170,vol:.2});},
+  radio:a=>{for(let i=0;i<26;i++)noise(a,{t:Math.random()*2.4,dur:.015,type:"highpass",f:2000,vol:.6});},
+  crickets:a=>{for(let i=0;i<6;i++)tone(a,{t:.3+i*.16+(i>2?.25:0),dur:.06,f:4300,vol:.05});},
+  ding:a=>{tone(a,{dur:.3,f:880,vol:.13});tone(a,{t:.12,dur:.4,f:1320,vol:.13});tone(a,{t:.24,dur:.6,f:1760,vol:.11});},
+  pop:a=>tone(a,{dur:.09,f:720,f2:360,vol:.1}),
+  poof:a=>noise(a,{dur:.45,type:"bandpass",f:700,f2:3200,vol:.35}),
+  sparks:a=>{for(let i=0;i<22;i++)noise(a,{t:Math.random()*1.6,dur:.02,type:"highpass",f:4000,vol:.35});},
+  shine:a=>[1568,2093,2637].forEach((f,i)=>tone(a,{t:i*.09,dur:.35,f,vol:.06})),
+  salt:a=>{for(let i=0;i<9;i++)tone(a,{t:.25+i*.1,dur:.07,f:3000+Math.random()*1200,vol:.045});},
+  smoke:a=>noise(a,{dur:1.3,f:500,vol:.22}),
+  meh:a=>tone(a,{dur:.3,f:300,f2:200,vol:.07}),
+  plop:a=>{tone(a,{dur:.12,f:260,f2:900,vol:.16});noise(a,{t:.03,dur:.25,type:"bandpass",f:1200,q:2,vol:.12});},
+  clunk:a=>{noise(a,{dur:.18,f:300,vol:.5});tone(a,{dur:.18,f:140,f2:70,vol:.25});},
+  tink:a=>tone(a,{dur:.25,f:2400,vol:.07}),
+  whoosh:a=>noise(a,{dur:.6,type:"bandpass",f:400,f2:2400,q:.7,vol:.18}),
+  sizzle:a=>noise(a,{dur:1.6,type:"highpass",f:5000,vol:.14}),
+  mega:a=>{noise(a,{dur:2.6,f:1600,f2:40,vol:1});tone(a,{dur:1.6,f:80,f2:22,vol:.7});noise(a,{t:.25,dur:1.6,f:600,f2:60,vol:.5});}
+};
+const FXS={fizz:"fizz",boom:"boom",flame:"flame",glow:"glow",freeze:"freeze",salt:"salt",smoke:"smoke",sparks:"sparks",zap:"zap",magnet:"whoosh",repel:"whoosh",radio:"radio",alloy:"shine",melt:"glow",shine:"shine",rust:"smoke",vanish:"poof",flash:"flame",crickets:"crickets",meh:"meh",crumble:"sparks"};
+function play(n){if(!soundOn)return;try{const a=ac();if(a&&SND[n])SND[n](a);}catch(e){}}
+
+/* ---------- physics: densities ---------- */
+const DENS={Li:.534,Be:1.85,B:2.34,C:.4,Na:.968,Mg:1.74,Al:2.7,Si:2.33,P:1.82,S:2.07,K:.862,Ca:1.55,Sc:2.99,Ti:4.51,V:6.0,Cr:7.19,Mn:7.21,Fe:7.87,Co:8.9,Ni:8.91,Cu:8.96,Zn:7.14,Ga:5.91,Ge:5.32,As:5.73,Se:4.81,Br:3.1,Rb:1.53,Sr:2.64,Y:4.47,Zr:6.52,Nb:8.57,Mo:10.28,Tc:11.5,Ru:12.45,Rh:12.41,Pd:12.02,Ag:10.49,Cd:8.65,In:7.31,Sn:7.29,Sb:6.68,Te:6.24,I:4.93,Cs:1.93,Ba:3.51,La:6.15,Ce:6.77,Pr:6.77,Nd:7.01,Pm:7.26,Sm:7.52,Eu:5.24,Gd:7.9,Tb:8.23,Dy:8.55,Ho:8.8,Er:9.07,Tm:9.32,Yb:6.9,Lu:9.84,Hf:13.31,Ta:16.69,W:19.25,Re:21.02,Os:22.59,Ir:22.56,Pt:21.45,Au:19.32,Hg:13.53,Tl:11.85,Pb:11.34,Bi:9.78,Po:9.2,At:6.4,Fr:2.5,Ra:5.5,Ac:10.07,Th:11.72,Pa:15.37,U:19.1,Np:20.45,Pu:19.8,Am:12,Cm:13.51,Bk:14.78,Cf:15.1,Es:8.84};
+const GASD={H:.09,He:.18,N:1.25,O:1.43,F:1.7,Ne:.9,Cl:3.21,Ar:1.78,Kr:3.75,Xe:5.89,Rn:9.73};
+const EST=new Set(["At","Fr","Tc"]);
+const LD={water:1,acid:1.05,ice:.81},LNAME={water:"water",acid:"acid",ice:"liquid nitrogen"};
+const isLiqT=id=>id==="water"||id==="acid"||id==="ice";
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+function densTxt(e){
+  if(GASD[e.s]!=null)return `${GASD[e.s]} g/L (air is 1.29), ${GASD[e.s]<1.29?"lighter":"heavier"} than air`;
+  if(e.s==="C")return "charcoal floats, graphite sinks (2.27 g/cm³)";
+  const d=DENS[e.s];if(d==null)return "density unknown";
+  return `${d} g/cm³${EST.has(e.s)?" (estimated)":""}, ${d<1?"floats":"sinks"} in water`;
+}
+function tstate(s,lq){
+  const e=EL[s];
+  if(GASD[s]!=null){
+    if(lq)return{z:"neck",tag:"bubbles up!",cls:"gas",gas:1};
+    const g=GASD[s];
+    if(g<1.1)return{z:"neck",tag:"floats up!",cls:"gas light",gas:1};
+    if(g>2.5)return{z:"bottom",tag:"pools at the bottom",cls:"gas heavy",gas:1};
+    return{z:"mid",tag:"drifts around",cls:"gas",gas:1};
+  }
+  if(e.z>=104)return{z:"mid",tag:"decaying!",cls:"snk"};
+  const d=DENS[s]??10;
+  if(lq){if(d<LD[lq])return{z:"surface",tag:"floats!",cls:"flt"};return{z:"bottom",tag:d>15?"PLUMMETS!":d/LD[lq]<2?"sinks slowly…":"sinks",cls:"snk",d};}
+  return{z:"bottom",tag:e.st==="Liquid"?"splat!":d>15?"CLUNK!":"clunk",cls:"snk",d};
+}
+const ZONES={bottom:[[100,204],[70,204],[130,204]],neck:[[100,30],[100,64],[100,98]],mid:[[100,128],[72,160],[128,160]]},SURF=[100,77,123];
+
+/* ---------- UI refs & state ---------- */
+const stage=$("#stage"),fw=$("#fw"),fx=$("#fx"),tok=$("#tok"),bdg=$("#bdg"),liq=$("#liq"),res=$("#res"),slots=[...document.querySelectorAll(".slot")];
+let pot=[],uids=[],uidN=0,level=240,liqCol="#5ec8ff",busy=false,hintR=null,hintOn=false,reacted=false,timers=[];
+const TW=new Map();
+const liqTool=()=>pot.find(isLiqT)||null;
+const later=(f,ms)=>{const id=setTimeout(f,ms);timers.push(id);return id;};
+const every=(f,ms,dur)=>{const id=setInterval(f,ms);timers.push(id);if(dur)later(()=>clearInterval(id),dur);return id;};
+let found=new Set();
+try{found=new Set((JSON.parse(localStorage.getItem("madlab.found"))||[]).filter(id=>RMAP[id]));}catch(e){}
+const saveFound=()=>{try{localStorage.setItem("madlab.found",JSON.stringify([...found]));}catch(e){}};
+
+/* ---------- render static parts ---------- */
+$("#ptable").innerHTML=LIST.map(e=>`<button class="el c-${e.c}" data-s="${e.s}" style="grid-area:${e.y}/${e.x}" aria-label="${e.n}, element ${e.z}"><i>${e.z}</i><b>${e.s}</b><span>${e.n}</span></button>`).join("")+`<div class="ph c-la" style="grid-area:6/3">57–71</div><div class="ph c-ac" style="grid-area:7/3">89–103</div>`;
+$("#tools").innerHTML=TOOLS.map(t=>`<button class="tool" data-id="${t.id}" style="--t:${t.col}"><span class="te">${t.emo}</span><span>${t.name}</span></button>`).join("")+`<button class="tool rnd" id="rnd"><span class="te">🎲</span><span>Surprise me</span></button>`;
+$("#legend").innerHTML=Object.keys(CAT).map(c=>`<button class="lg c-${c}" data-c="${c}">${CAT[c]}</button>`).join("");
+
+function drawBook(){
+  $("#bookgrid").innerHTML=RECIPES.map(r=>found.has(r.id)
+    ?`<div class="card got"><span class="ce">${r.emo}</span><div><h3>${r.title}</h3><p>${label(r.keys[0].split("+"))}</p></div></div>`
+    :`<div class="card"><span class="ce q">?</span><div><h3>Secret reaction</h3><p>${r.hint}</p></div></div>`).join("");
+  $("#found").textContent=found.size;$("#total").textContent=RECIPES.length;
+  $("#meter").style.width=(found.size/RECIPES.length*100)+"%";
+}
+
+/* ---------- Proto speech ---------- */
+function say(html){if(aiBusy)return;$("#you").hidden=true;$("#msg").innerHTML=html;const p=$("#proto");p.classList.remove("talk");void p.getBoundingClientRect();p.classList.add("talk");}
+function bump(){const b=$("#bar");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");}
+function physMsg(id){
+  const lq=liqTool();
+  if(isTool(id)){
+    if(isLiqT(id)){
+      const els=pot.filter(x=>!isTool(x));
+      if(!els.length)return `Splash! ${cap(LNAME[id])} poured in. Now drop in an element and see if it sinks or floats!`;
+      if(lq!==id)return `Two liquids! Things will sink or float in the ${LNAME[lq]}, because it went in first.`;
+      const by=z=>els.filter(s=>tstate(s,id).z===z&&GASD[s]==null).map(s=>EL[s].n);
+      const fl=by("surface"),sk=by("bottom"),gs=els.filter(s=>GASD[s]!=null).map(s=>EL[s].n),bits=[];
+      if(fl.length)bits.push(`${list(fl)} ${fl.length>1?"float":"floats"} up to the top`);
+      if(sk.length)bits.push(`${list(sk)} ${sk.length>1?"stay":"stays"} on the bottom`);
+      if(gs.length)bits.push(`${list(gs)} ${gs.length>1?"bubble":"bubbles"} up out of it`);
+      return `Splash! ${cap(bits.join(", "))}.`;
+    }
+    if(id==="fire")return lq==="ice"?"Burner on! 🔥 The liquid nitrogen boils like crazy.":lq?`Burner on! 🔥 The ${LNAME[lq]} starts to bubble and boil.`:"Burner on! 🔥 The flask is heating up.";
+    if(id==="spark")return "Electrodes in! ⚡ Ready to zap.";
+    return "Magnet in position! 🧲";
+  }
+  const e=EL[id],n=e.n;
+  if(e.z>=104)return `${n} barely exists! Its atoms fall apart in a split second, so it keeps flickering. 😵`;
+  if(GASD[id]!=null){const g=GASD[id];
+    if(lq)return `${n} is a gas, so it bubbles straight back up out of the ${LNAME[lq]}.`;
+    if(g<1.1)return `${n} is lighter than air (${g} g/L vs 1.29), so it floats up to the top of the flask, trying to escape!`;
+    if(g>2.5)return `${n} is ${(g/1.29).toFixed(1)}× heavier than air, so it sinks and pools at the bottom like an invisible puddle.`;
+    return `${n} weighs about the same as air, so it just drifts around the flask.`;}
+  if(id==="C")return lq?"Charcoal floats! It’s full of tiny air pockets.":"Clunk! Carbon (as charcoal) lands on the bottom. It’s so full of air pockets that it would float in water.";
+  const d=DENS[id];
+  if(d==null)return `Nobody has ever made enough ${n.toLowerCase()} to weigh it! It’s probably heavy, so it sinks.`;
+  if(lq){const ld=LD[lq],k=d/ld;
+    if(d<ld)return `${n} floats! It’s lighter than ${LNAME[lq]} (${d} vs ${ld} g/cm³).`;
+    if(id==="Os")return `Osmium PLUMMETS! It’s the densest element of all, ${Math.round(k)}× denser than ${LNAME[lq]}.`;
+    if(d>15)return `${n} plummets like a rock! It’s ${Math.round(k)}× denser than ${LNAME[lq]}.`;
+    if(k<2)return `${n} sinks… slowly. It’s only ${k.toFixed(1)}× denser than ${LNAME[lq]}.`;
+    return `Plop! ${n} sinks. It’s ${k.toFixed(1)}× denser than ${LNAME[lq]}.`;}
+  if(e.st==="Liquid")return `Splat! ${n} is a liquid, so it splashes onto the bottom.`;
+  return `Clunk! ${n} lands on the bottom.`+(d<1?" Psst… it’s lighter than water. Add 💧 and watch it float up!":" Add a liquid to see if it sinks or floats.");
+}
+
+/* ---------- element info ---------- */
+function showInfo(e){
+  const t=$("#i-tile");t.className="tile c-"+e.c;t.innerHTML=`<i>${e.z}</i>${e.s}`;
+  $("#i-name").textContent=e.n;
+  $("#i-meta").textContent=`#${e.z} · ${CAT[e.c]} · ${e.st} · ${densTxt(e)}${isRad(e)?" · Radioactive ☢️":""}`;
+  $("#i-fact").textContent=FACTS[e.s]||GEN[e.c];
+}
+
+/* ---------- small effect helpers ---------- */
+function P(cls,css,html,life){const d=document.createElement("div");d.className=cls;d.style.cssText=css;if(html)d.innerHTML=html;fx.appendChild(d);if(life)setTimeout(()=>d.remove(),life);return d;}
+function bub(x,y,s,d,dl,dx,ry){P("bub",`left:${x-s/2}px;top:${y}px;width:${s}px;height:${s}px;--dx:${dx}px;--ry:${ry}px;--d:${d}s;--dl:${dl}s`,"",(d+dl)*1000+200);}
+function flash(c,big){const f=$("#flash");f.className="";f.style.background=`radial-gradient(circle at 50% 35%,${c},transparent 72%)`;void f.offsetWidth;f.className=big?"big":"on";}
+function shake(lv){const el=lv>1?$("#lab"):stage,cl=lv>2?"shake2":"shake";el.classList.remove("shake","shake2");void el.offsetWidth;el.classList.add(cl);setTimeout(()=>el.classList.remove(cl),1150);if(lv>2)bump();}
+function tint(c,dur){const t=$("#tint");t.style.setProperty("--tc",c);t.animate([{opacity:0},{opacity:.85,offset:.15},{opacity:.85,offset:.7},{opacity:0}],{duration:dur});}
+function rays(c,dur){const r=$("#rays");r.style.setProperty("--rc",c);r.animate([{opacity:0,transform:"rotate(0deg)"},{opacity:.6,offset:.2},{opacity:.6,offset:.75},{opacity:0,transform:"rotate(80deg)"}],{duration:dur});}
+function scorch(big){$("#scorch").animate([{opacity:0},{opacity:big?1:.6,offset:.04},{opacity:big?1:.6,offset:.5},{opacity:0}],{duration:big?7000:4500});}
+function sparkle(n){for(let i=0;i<n;i++){const a=rnd(0,6.28),d=rnd(40,120);P("pt",`left:${100+rnd(-30,30)}px;top:${170+rnd(-20,20)}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-50}px;font-size:${rnd(14,26)}px;animation-delay:${rnd(0,.6)}s`,"✨",2300);}}
+function crystals(c,n){for(let i=0;i<n;i++){const x=rnd(44,156);P("xt",`left:${x}px;top:${rnd(204,218)}px;--sx:${100-x}px;--c:${c};--dl:${rnd(.1,1.8)}s;--r:${rnd(0,90)}deg`);}}
+function confetti(){const cols=["#ff3d7f","#ffd23f","#7df9ff","#a5f03c","#c58bff","#fff"];for(let i=0;i<50;i++){const d=document.createElement("div");d.className="conf";d.style.cssText=`left:${rnd(0,100)}%;background:${pick(cols)};--dx:${rnd(-60,60)}px;--d:${rnd(1.4,2.6)}s;animation-delay:${rnd(0,.4)}s`;stage.appendChild(d);setTimeout(()=>d.remove(),3200);}}
+function splash(x,y){for(let i=0;i<12;i++)P("drop",`left:${x}px;top:${y}px;--c:${liqCol};--dx:${rnd(-50,50)}px;--dy:${rnd(-70,-25)}px;--s:${rnd(5,10)}px;--fall:70px;--dl:0s`,"",1400);P("ripple",`left:${x}px;top:${y}px`,"",900);}
+function settle(x,y,d){for(let i=0;i<6;i++)P("dust",`left:${x}px;top:${y}px;--dx:${(i%2?1:-1)*rnd(10,34)}px`,"",900);if(d>15)fw.animate([{transform:"none"},{transform:"translateY(3px)"},{transform:"none"}],{duration:160});}
+function fogPool(x,y){for(let i=0;i<8;i++)P("fogp",`left:${x}px;top:${y+8}px;--dx:${rnd(-50,50)}px`,"",2500);}
+function tpos(t){const fr=fw.getBoundingClientRect(),k=fr.width/200||1,r=t.tk.getBoundingClientRect();return[(r.left+r.width/2-fr.left)/k,(r.top+r.height/2-fr.top)/k];}
+
+/* ---------- flask & tokens ---------- */
+function setLiq(y,col){level=y;liq.style.transform=`translateY(${y}px)`;if(col){liq.style.color=col;liqCol=col;}}
+function clearFx(){
+  timers.forEach(id=>{clearTimeout(id);clearInterval(id);});timers=[];
+  fx.innerHTML="";fw.classList.remove("glow","metal","cold","frost","jit");
+  fw.getAnimations().forEach(a=>a.cancel());
+  stage.querySelectorAll(".conf").forEach(c=>c.remove());
+}
+function layout(){
+  const lq=liqTool(),cnt={bottom:0,neck:0,mid:0,surface:0},out=[];
+  pot.forEach((id,i)=>{if(isTool(id))return;const st=tstate(id,lq);let x,y;
+    if(st.z==="surface"){x=SURF[cnt.surface++%3];y=level+4;}else{[x,y]=ZONES[st.z][cnt[st.z]++%3];}
+    out.push({uid:uids[i],s:id,st,x,y});});
+  return out;
+}
+function mkTok(o){
+  const e=EL[o.s],w=document.createElement("span");
+  w.className="tw"+(e.z>=104?" unst":isRad(e)?" radw":"");
+  w.style.left=o.x+"px";w.style.top=o.y+"px";
+  w.innerHTML=`<span class="tk c-${e.c} ${o.st.cls}">${o.s}</span>`;
+  tok.appendChild(w);
+  return{w,tk:w.firstChild,s:o.s,x:o.x,y:o.y,st:o.st,uid:o.uid};
+}
+function tagOn(w,text){const t=document.createElement("em");t.className="tag";t.textContent=text;w.appendChild(t);setTimeout(()=>t.remove(),2700);}
+const tf=(x,y,r=0,s=1)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
+function enter(t,lq){
+  const st=t.st,sx=100-t.x,sy=-60-t.y;let kf,dur,hit=0,land=0,hx=t.x+sx*.3;
+  if(lq&&!st.gas){
+    const sy2=level-t.y;
+    if(st.z==="surface"){hx=t.x+sx*.2;kf=[{transform:tf(sx,sy),easing:"ease-in"},{transform:tf(sx*.2,sy2,120),offset:.32,easing:"ease-out"},{transform:tf(0,30,240),offset:.6,easing:"ease-in-out"},{transform:tf(0,-8,330),offset:.85,easing:"ease-in-out"},{transform:tf(0,0,360)}];dur=1600;hit=.32;}
+    else{const d=st.d||5;dur=Math.round(800+2600/d);hit=Math.min(.45,350/dur);land=1;kf=[{transform:tf(sx,sy),easing:"ease-in"},{transform:tf(sx*.3,sy2,50),offset:hit,easing:"cubic-bezier(.25,.6,.5,1)"},{transform:tf(0,0,360)}];}
+  }else if(st.gas){
+    if(lq){const sy2=level-t.y;hit=.25;kf=[{transform:tf(sx,sy),easing:"ease-in"},{transform:tf(sx*.3,sy2+40,90),offset:.38,easing:"ease-out"},{transform:tf(0,0,360)}];dur=1800;
+      later(()=>{for(let i=0;i<10;i++)bub(hx+rnd(-8,8),level+36,rnd(5,10),rnd(.5,.9),rnd(0,.4),rnd(-6,6),40);},dur*.38);}
+    else if(st.z==="neck"){kf=[{transform:tf(sx,sy),easing:"ease-out"},{transform:tf(sx*.3,80,20),offset:.45,easing:"ease-in-out"},{transform:tf(0,0)}];dur=1900;}
+    else{kf=[{transform:tf(sx,sy),easing:"cubic-bezier(.3,.1,.3,1)"},{transform:tf(0,0)}];dur=st.z==="bottom"?2200:1500;if(st.z==="bottom")later(()=>fogPool(t.x,t.y),dur*.8);}
+    play("whoosh");
+  }else{kf=[{transform:tf(sx,sy),easing:"ease-in"},{transform:tf(0,0,200),offset:.68,easing:"ease-out"},{transform:tf(0,-18,280),offset:.82,easing:"ease-in"},{transform:tf(0,0,360)}];dur=800;land=.68;}
+  t.w.animate(kf,{duration:dur});
+  if(hit)later(()=>{splash(hx,level);play("plop");},dur*hit);
+  if(land)later(()=>{settle(t.x,t.y+16,st.d||5);play((st.d||5)>8?"clunk":"tink");},dur*land);
+  later(()=>tagOn(t.w,st.tag),Math.min(dur*.7,900));
+}
+function move(t,o){
+  const dx=t.x-o.x,dy=t.y-o.y,up=dy>0;
+  t.w.style.left=o.x+"px";t.w.style.top=o.y+"px";
+  t.w.animate([{transform:`translate(${dx}px,${dy}px)`,easing:up?"cubic-bezier(.4,0,.3,1.4)":"ease-in"},{transform:"none"}],{duration:up?1300:800});
+}
+function ambient(lq){
+  if(lq&&pot.includes("fire"))every(()=>{const x=rnd(50,150);bub(x,212,rnd(5,12),rnd(.9,1.5),0,(100-x)*.3,212-level-4);},140);
+  if(pot.includes("ice"))every(()=>P("fog",`left:${100+rnd(-8,8)}px;top:12px;--dx:${rnd(-110,110)}px;--dl:0s`,"",3300),450);
+}
+function drawFlask(newU){
+  clearFx();
+  const nL=pot.filter(isLiqT).length;
+  setLiq(nL?Math.max(150-(nL-1)*22,106):240,pot.includes("acid")?"#a5f03c":pot.includes("water")?"#5ec8ff":"#e4f6ff");
+  fw.classList.toggle("cold",pot.includes("ice"));
+  fw.classList.toggle("heat",pot.includes("fire"));
+  if(reacted){tok.innerHTML="";TW.clear();reacted=false;}
+  const lq=liqTool(),L=layout(),keep=new Set(L.map(o=>o.uid));
+  TW.forEach((t,u)=>{if(!keep.has(u)){t.w.remove();TW.delete(u);}});
+  L.forEach(o=>{
+    let t=TW.get(o.uid);
+    if(!t){t=mkTok(o);TW.set(o.uid,t);if(newU&&newU.has(o.uid))enter(t,lq);else t.w.animate([{opacity:0},{opacity:1}],{duration:350});return;}
+    const zc=t.st.z!==o.st.z;
+    t.tk.className=`tk c-${EL[o.s].c} ${o.st.cls}`;
+    if(t.x!==o.x||t.y!==o.y)move(t,o);
+    t.x=o.x;t.y=o.y;t.st=o.st;
+    if(zc)later(()=>tagOn(t.w,o.st.tag),500);
+  });
+  bdg.innerHTML=["fire","spark","magnet"].filter(t=>pot.includes(t)).map(t=>`<span class="bd bd-${t}">${TOOL[t].emo}</span>`).join("");
+  ambient(lq);
+}
+function drawPot(newU){
+  slots.forEach((b,i)=>{
+    const id=pot[i];
+    if(!id){b.className="slot";b.innerHTML="";b.setAttribute("aria-label","Empty slot");return;}
+    b.className="slot full "+(isTool(id)?"tl":"c-"+EL[id].c);
+    b.innerHTML=(isTool(id)?`<span class="se">${TOOL[id].emo}</span>`:`<b>${id}</b>`)+`<span class="x">×</span>`;
+    b.setAttribute("aria-label","Remove "+nameOf(id));
+  });
+  document.querySelectorAll(".el.in,.tool.in").forEach(b=>b.classList.remove("in"));
+  pot.forEach(id=>{const b=isTool(id)?document.querySelector(`.tool[data-id="${id}"]`):document.querySelector(`.el[data-s="${id}"]`);if(b)b.classList.add("in");});
+  drawFlask(newU);
+}
+function add(id){
+  if(pot.length>=3){say("The flask is full! Hit <b>Mix!</b>, or tap a slot at the bottom to take something out.");bump();return;}
+  pot.push(id);uids.push(++uidN);play("pop");drawPot(new Set([uidN]));
+  const hb=isTool(id)?document.querySelector(`.tool[data-id="${id}"]`):document.querySelector(`.el[data-s="${id}"]`);
+  if(hb)hb.classList.remove("hint");
+  if(!isTool(id))showInfo(EL[id]);
+  let m=physMsg(id);
+  if(pot.length===3)m+=" The flask is full: time to <b>Mix!</b>";
+  say(hintOn&&hintR?`${m}<span class="cl">Clue: ${hintR.hint}</span>`:m);
+}
+
+/* ---------- token choreography ---------- */
+function halt(t){t.w.getAnimations().forEach(a=>{try{a.commitStyles();}catch(e){}a.cancel();});}
+function blast(t){halt(t);t.tk.classList.remove("flt","gas","light","tremble","onfire");t.w.animate([{transform:`translate(${rnd(-230,230)}px,${rnd(-360,-220)}px) rotate(${rnd(-900,900)}deg) scale(.5)`,opacity:0}],{duration:1100,easing:"cubic-bezier(.1,.8,.3,1)",fill:"forwards"});}
+function mergeTo(list,x,y,dur){list.forEach(t=>{halt(t);t.tk.classList.remove("flt","gas","light");t.w.animate([{transform:`translate(${x-t.x}px,${y-t.y}px) scale(.85)`}],{duration:dur,easing:"cubic-bezier(.5,0,.3,1)",fill:"forwards"});});}
+function escapeUp(t){halt(t);t.w.animate([{transform:`translate(${rnd(-10,10)}px,${-t.y-90}px) scale(.7)`,opacity:0}],{duration:1600,easing:"ease-in",fill:"forwards"});}
+function stream(t,dur){every(()=>{const[x,y]=tpos(t);bub(x+rnd(-8,8),y-8,rnd(4,10),rnd(.6,1.1),0,rnd(-6,6),Math.max(20,y-level+6));},75,dur);}
+function skitter(t,dur,fc,gentle){
+  halt(t);const n=gentle?6:10,kf=[{transform:"none"}];let rot=0;
+  for(let i=1;i<=n;i++){rot+=rnd(90,220)*(Math.random()<.5?-1:1);kf.push({transform:`translate(${rnd(70,130)-t.x}px,${rnd(-3,3)}px) rotate(${rot}deg) scale(${1-(gentle?.55:.35)*i/n})`});}
+  t.w.animate(kf,{duration:dur,easing:"ease-in-out",fill:"forwards"});
+  if(fc){t.tk.style.setProperty("--fc",fc);t.tk.classList.add("onfire");}
+  every(()=>{const[x,y]=tpos(t);for(let j=0;j<2;j++)bub(x+rnd(-7,7),y+4,rnd(4,9),rnd(.4,.8),0,rnd(-20,20),rnd(20,50));if(!gentle)P("spk",`left:${x}px;top:${y}px;--c:${fc||"#fff7b0"};--dx:${rnd(-50,50)}px;--dy:${rnd(-70,-20)}px;--dl:0s`,"",1200);},80,dur);
+  play("sizzle");
+}
+function product(r){
+  if(r.ps==="liquid"){const y=Math.min(level,200);setLiq(y,r.color);P("tag",`left:100px;top:${y-34}px;translate:-50% 0`,r.ptag,2700);play("plop");return;}
+  const fin={sink:[100,204],gas:[100,-60],heavy:[100,206],mid:[100,120]}[r.ps]||[100,204];
+  const w=document.createElement("span");w.className="tw";w.style.left=fin[0]+"px";w.style.top=fin[1]+"px";
+  w.innerHTML=`<span class="tk prod${r.ps==="sink"?"":" pgas"}">${r.prod}</span>`;tok.appendChild(w);
+  const s0=140-fin[1];let kf,dur;
+  if(r.ps==="sink"){kf=[{transform:`translate(0,${s0}px) scale(0)`},{transform:`translate(0,${s0}px) scale(1.5)`,offset:.22},{transform:`translate(0,${s0}px) scale(1)`,offset:.36,easing:"ease-in"},{transform:"none",offset:.78,easing:"ease-out"},{transform:"translate(0,-14px)",offset:.89,easing:"ease-in"},{transform:"none"}];dur=1500;later(()=>{settle(100,220,10);play("clunk");},1170);}
+  else if(r.ps==="gas"){kf=[{transform:`translate(0,${s0}px) scale(0)`},{transform:`translate(0,${s0}px) scale(1.3)`,offset:.15},{transform:`translate(-16px,${s0*.5}px)`,offset:.5},{transform:"translate(12px,0)",opacity:1,offset:.85},{transform:"translate(0,-24px)",opacity:0}];dur=2800;}
+  else if(r.ps==="heavy"){kf=[{transform:`translate(0,${60-fin[1]}px) scale(0)`},{transform:`translate(0,${60-fin[1]}px) scale(1.3)`,offset:.15,easing:"ease-in-out"},{transform:"none"}];dur=2400;later(()=>fogPool(100,206),2000);}
+  else{kf=[{transform:"scale(0)"},{transform:"scale(1.4)",offset:.4},{transform:"none"}];dur=800;}
+  w.animate(kf,{duration:dur,fill:r.ps==="gas"?"forwards":"none"});
+  if(r.ptag)later(()=>tagOn(w,r.ptag),r.ps==="gas"?200:dur*.6);
+}
+
+/* ---------- big effects ---------- */
+function bolt(){let x=rnd(50,150),y=-30;const pts=[x+","+y];while(y<205){y+=rnd(22,40);x+=rnd(-32,32);pts.push(x.toFixed(0)+","+y.toFixed(0));}P("bolt","",`<svg viewBox="0 0 200 240" width="200" height="240"><polyline points="${pts.join(" ")}"/></svg>`,300);}
+function boom(r){
+  const p=r.power,big=p>=4,mega=p>=5,cy=level<240?level:150;
+  flash(big?"#ffe2a0":"#fff3c4",big);shake(mega?3:big?2:1);
+  if(mega)later(()=>flash("#ffffff",true),220);
+  fw.animate([{transform:"none"},{transform:`translateY(${mega?-80:big?-55:-30}px) rotate(${rnd(-14,14)}deg)`,offset:.3,easing:"ease-out"},{transform:"none",offset:.7,easing:"ease-in"},{transform:"translateY(-10px)",offset:.84},{transform:"none"}],{duration:big?950:700});
+  for(let i=0;i<(mega?3:big?2:1);i++)later(()=>P("ring",`left:100px;top:${cy}px;--c:rgba(255,240,200,.95)`,"",1000),i*150);
+  const em=["💥","🔥","✨","💨","⭐"],N=mega?46:big?32:18;
+  for(let i=0;i<N;i++){const a=rnd(0,6.28),d=rnd(80,mega?330:big?260:170);P("pt",`left:100px;top:${cy}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-60}px;font-size:${rnd(20,mega?58:big?44:32)}px`,em[i%5],1700);}
+  if(level<240){for(let i=0;i<(mega?46:big?34:18);i++)P("drop",`left:${100+rnd(-14,14)}px;top:12px;--c:${liqCol};--dx:${rnd(-220,220)}px;--dy:${rnd(-240,-90)}px;--s:${rnd(7,15)}px;--fall:300px;--dl:${rnd(0,.25)}s`,"",2200);const L0=level;later(()=>setLiq(Math.min(236,L0+(mega?70:big?48:26)),null),250);}
+  later(()=>FX.smoke({big:true,smoke:mega?"rgba(60,60,60,.75)":"rgba(110,110,110,.65)"}),300);
+  scorch(big);
+  if(mega)P("crkg","",`<svg viewBox="0 0 200 240" width="200" height="240"><path d="M118 40l8 26-10 16 14 22-6 12M126 66l16 4M70 150l18-18-4-20M88 132l14 10 6-8M54 196l20-10 10 8"/></svg>`);
+  tint(big?"#ffb347":"#ffe08a",1800);
+}
+const FX={
+  fizz:r=>{const n=r.power>=2?48:22;for(let i=0;i<n;i++){const x=rnd(46,154);bub(x,rnd(178,214),rnd(6,17),rnd(1,2.1),rnd(0,2),(100-x)*.85,175);}
+    if(r.power>=2&&level<240){for(let i=0;i<16;i++)P("foam",`left:100px;top:10px;--s:${rnd(14,26)}px;--sd:${i%2?1:-1};--dl:${.5+rnd(0,1.6)}s`,"",4700);const L0=level;setLiq(Math.max(L0-34,30),null);later(()=>setLiq(L0,null),2700);}},
+  boom:r=>boom(r),
+  flame:r=>{const big=r.power>=3;for(let i=0;i<(big?9:7);i++)P("fl",`left:${100+rnd(-16,16)}px;--c:${r.color};--h:${rnd(90,big?180:140)}px;--w:${rnd(30,54)}px;--fd:4.6s;animation-delay:${-rnd(0,.2)}s,0s`,"",4700);
+    for(let i=0;i<26;i++)P("emb",`left:${100+rnd(-18,18)}px;top:${rnd(-40,10)}px;--dx:${rnd(-70,70)}px;--dy:${rnd(-230,-120)}px;--dl:${rnd(0,3.2)}s`,"",5600);
+    tint(r.color,4600);},
+  glow:r=>{fw.style.setProperty("--g",r.color);fw.classList.add("glow");rays(r.color,4300);tint(r.color,4300);later(()=>fw.classList.remove("glow"),4400);},
+  freeze:()=>{fw.classList.add("cold","frost");tint("#cdf3ff",3800);
+    for(let i=0;i<26;i++)P("sn",`left:${rnd(-20,210)}px;top:${rnd(-20,100)}px;--d:${rnd(1.6,3.2)}s;--dl:${rnd(0,1.4)}s;font-size:${rnd(13,26)}px`,"❄",4800);
+    for(let i=0;i<14;i++)P("fog",`left:${100+rnd(-8,8)}px;top:12px;--dx:${rnd(-150,150)}px;--dl:${rnd(0,1.8)}s`,"",5200);
+    TW.forEach(t=>t.tk.classList.add("iced"));if(level<240)setLiq(level,"#e8f8ff");},
+  smoke:r=>{const big=!!r.big,c=r.smoke||"rgba(225,232,238,.75)";for(let i=0;i<(big?26:14);i++)P("puff",`left:${100+rnd(-12,12)}px;top:${rnd(0,14)}px;--c:${c};--dx:${rnd(big?-150:-80,big?150:80)}px;--py:${rnd(big?-250:-150,big?-140:-100)}px;--ps:${big?rnd(4,6.5):3};--pd:${big?3.2:2.4}s;--dl:${rnd(0,big?1:1.4)}s`,"",4800);},
+  salt:r=>{crystals(r.crystal||"#ffffff",54);sparkle(8);},
+  rust:r=>crystals(r.crystal||"#8a3a14",30),
+  sparks:r=>{for(let i=0;i<90;i++)P("spk",`left:100px;top:10px;--c:${r.color};--dx:${rnd(-170,170)}px;--dy:${rnd(-180,-30)}px;--dl:${rnd(0,2.4)}s`,"",4000);tint(r.color,3200);},
+  zap:r=>{const n=r.small?2:6;for(let k=0;k<n;k++)later(()=>{bolt();if(k%2===0)flash("#fff8c0");},k*200);fw.classList.add("jit");later(()=>fw.classList.remove("jit"),n*200+200);tint("#ffe14a",n*200+700);},
+  magnet:()=>{P("mg","left:222px;top:150px","🧲",4200);
+    P("field","left:222px;top:150px",`<svg width="140" height="120" viewBox="-130 -60 140 120"><path d="M-20 -14C-70 -60 -120 -40 -120 0S-70 60 -20 14"/><path d="M-20 -8C-55 -36 -90 -24 -90 0S-55 36 -20 8"/><path d="M-20 -4C-40 -16 -62 -12 -62 0S-40 16 -20 4"/></svg>`,4200);
+    later(()=>{TW.forEach(t=>t.tk.classList.add("pull"));fw.animate([{transform:"none"},{transform:"rotate(4deg) translateX(6px)",offset:.3},{transform:"rotate(-1deg)",offset:.6},{transform:"none"}],{duration:700});play("magnet");},350);},
+  repel:()=>{P("mg","left:222px;top:150px","🧲",4200);later(()=>{TW.forEach(t=>t.tk.classList.add("push"));fw.animate([{transform:"none"},{transform:"rotate(-4deg) translateX(-6px)",offset:.3},{transform:"rotate(1deg)",offset:.6},{transform:"none"}],{duration:700});play("magnet");},350);},
+  radio:()=>{fw.style.setProperty("--g","#7dff6a");fw.classList.add("glow");tint("#7dff6a",3800);P("rad","left:100px;top:-50px","☢️",3800);
+    for(let i=0;i<4;i++)later(()=>P("ring",`left:100px;top:160px;--c:rgba(125,255,106,.9)`,"",1100),i*600);
+    for(let i=0;i<14;i++)later(()=>P("clk",`left:${rnd(-10,170)}px;top:${rnd(30,210)}px`,"click",700),i*220);
+    TW.forEach(t=>t.w.classList.add("radw"));later(()=>fw.classList.remove("glow"),3800);},
+  alloy:()=>{sparkle(10);FX.smoke({smoke:"rgba(240,240,240,.6)"});},
+  melt:()=>{},
+  shine:()=>{sparkle(18);P("glint","left:120px;top:120px","✦",1500);later(()=>P("glint","left:74px;top:176px","✦",1500),500);},
+  vanish:()=>{P("ring","left:100px;top:150px;--c:rgba(255,255,255,.9)","",1000);sparkle(14);},
+  flash:()=>{flash("#ffffff",true);tint("#ffffff",1800);},
+  crickets:()=>P("crk","left:-30px;top:208px","🦗",2900),
+  meh:()=>{},
+  crumble:()=>{}
+};
+const WORD={boom:"BOOM!",fizz:"FIZZZZ!",flame:"FWOOSH!",glow:"oooh…",freeze:"CRACKLE!",salt:"tink tink",smoke:"pfff…",sparks:"crackle!",zap:"ZZZAP!",magnet:"CLACK!",repel:"nope!",radio:"click click",alloy:"shiny!",melt:"drip…",shine:"bling!",rust:"creak…",vanish:"poof!",flash:"FLASH!",crickets:"*chirp*",meh:"…",crumble:"CRUMBLE!"};
+const WPRI=["boom","flash","zap","flame","magnet","repel","radio","vanish","crumble","sparks","glow","freeze","fizz","salt","alloy","melt","shine","rust","smoke","crickets","meh"];
+const KEEP=new Set(["magnet","repel","crickets","meh","shine","radio","zap","vanish","crumble"]);
+
+function parts(r){const want=r.used.filter(id=>!isTool(id)),arr=[...TW.values()],out=[];want.forEach(s=>{const t=arr.find(x=>x.s===s&&!out.includes(x));if(t)out.push(t);});return out;}
+function run(r){
+  clearFx();fw.classList.toggle("cold",pot.includes("ice"));reacted=true;
+  tok.querySelectorAll(".tag").forEach(e=>e.remove());
+  TW.forEach(t=>t.w.getAnimations().forEach(a=>a.finish()));
+  const has=f=>r.fx.includes(f),lq=liqTool(),PT=parts(r);
+  let pre=0;
+  if(has("boom")){
+    const fl=PT.find(t=>t.st.z==="surface"),sk=lq&&PT.find(t=>t.st.z==="bottom");
+    if(fl){pre=r.power>=4?1100:1700;skitter(fl,pre,has("flame")?r.color:null,false);}
+    else if(sk){pre=900;sk.tk.classList.add("tremble");stream(sk,pre);play("sizzle");}
+    else if(pot.includes("spark")){pre=550;FX.zap({small:1});}
+    else pre=300;
+    fw.classList.add("jit");later(()=>fw.classList.remove("jit"),pre);
+    TW.forEach(t=>{if(t!==fl)t.tk.classList.add("tremble");});
+  }else if(PT.length>1&&(r.prod||has("salt")||has("alloy")||has("melt"))){
+    pre=700;mergeTo(PT,100,lq&&!has("alloy")&&!has("melt")?Math.min(level+30,190):192,650);
+  }else if(PT.length===1&&(has("alloy")||has("melt"))&&PT[0].st.z!=="bottom"){pre=500;mergeTo(PT,100,196,450);}
+  if(has("crumble")){PT.forEach(t=>t.tk.classList.add("crack"));pre=Math.max(pre,900);}
+  later(()=>main(r,PT),pre);
+  return pre;
+}
+function main(r,PT){
+  const has=f=>r.fx.includes(f),big=has("boom")&&r.power>=4,hotDelay=has("flame")||has("flash")?1600:150;
+  TW.forEach(t=>t.tk.classList.remove("tremble"));
+  PT.forEach(t=>{
+    const c=t.tk.classList;
+    if(has("vanish"))c.add("poof");
+    else if(has("crumble")){c.add("gone");crystals("#a4acb4",34);}
+    else if(has("boom"))blast(t);
+    else if(has("alloy")||has("melt")){if(PT.length===1)c.add("puddle");later(()=>c.add("gone"),900);}
+    else if(has("salt")||(r.prod&&!has("fizz"))){if(hotDelay>150){t.tk.style.setProperty("--g",r.color);t.tk.style.setProperty("--fc",r.color);c.add("hot","onfire");}later(()=>c.add("gone"),hotDelay);}
+    else if(has("fizz")){
+      if(t.st.gas)escapeUp(t);
+      else if(t.st.z==="surface"){skitter(t,2600,null,true);later(()=>c.add("gone"),2600);}
+      else{c.add("dissolve");stream(t,2300);later(()=>c.add("gone"),2500);}
+    }else{
+      if(has("rust"))c.add("rusty");
+      if(has("glow")){t.tk.style.setProperty("--g",r.color);c.add("lit");}
+      if(has("flame")||has("sparks")){t.tk.style.setProperty("--g",r.color);t.tk.style.setProperty("--fc",r.color);c.add("hot","onfire");}
+      if(has("zap"))c.add("zapped");
+      if(has("shine"))c.add("smug");
+      if(has("crickets"))c.add("shrug");
+    }
+  });
+  if(big)TW.forEach(t=>{if(!PT.includes(t))blast(t);});
+  else if(has("crickets"))TW.forEach(t=>t.tk.classList.add("shrug"));
+  if(has("glow")&&!has("radio")&&((PT.length&&PT.every(t=>t.st.gas))||r.id==="p_glow"||r.id==="chip"))setLiq(14,r.color);
+  else if(has("alloy")){const L=Math.min(level,178);setLiq(L,"#ff7a1a");fw.style.setProperty("--g","#ff8a2a");fw.classList.add("glow");later(()=>{setLiq(L,r.color);fw.classList.remove("glow");fw.classList.add("metal");},1600);}
+  else if(has("melt")){setLiq(Math.min(level,178),r.color);fw.classList.add("metal");}
+  else if(level<240&&!r.fx.every(f=>KEEP.has(f)))setLiq(level,r.color);
+  r.fx.forEach(f=>FX[f]&&FX[f](r));
+  const w=WPRI.find(f=>r.fx.includes(f)),mega=w==="boom"&&r.power>=5;
+  P(mega?"word mega":"word",`left:100px;top:${has("flame")?-76:-18}px`,mega?"KA-BOOOOM!":(WORD[w]||"…"),2000);
+  [...new Set(r.fx.map(f=>f==="boom"&&r.power>=5?"mega":FXS[f]))].slice(0,2).forEach((s,i)=>later(()=>play(s),i*130));
+  if(r.prod)later(()=>product(r),has("boom")?1000:has("alloy")||has("melt")?1800:hotDelay>150?1700:700);
+}
+
+const CHEER=["NEW DISCOVERY! 🎉","You found a secret one! 🎉","Nobel Prize incoming! 🏅","Ooh, that’s going in the book! 📖"];
+function showResult(r,isNew){
+  $("#r-in").textContent="You mixed: "+label(pot);
+  $("#r-emo").textContent=r.emo;
+  $("#r-title").textContent=r.title;
+  const f=$("#r-form");f.hidden=!r.formula;f.textContent=r.formula||"";
+  $("#r-text").innerHTML=r.text+(r.note?` <span class="note">${r.note}</span>`:"");
+  const els=pot.filter(id=>!isTool(id));
+  const fe=els.length?EL[pick(els)]:null;
+  $("#r-fact").innerHTML=r.fact?`<b>Did you know?</b> ${r.fact}`:fe?`<b>${fe.n} fact:</b> ${FACTS[fe.s]||GEN[fe.c]}`:"<b>Tip:</b> Lab tools get way more exciting with an element from the table.";
+  $("#r-new").hidden=!isNew;
+  res.classList.remove("pop");void res.offsetWidth;res.classList.add("pop");
+  if(r._ai)return;
+  if(isNew)say(`${pick(CHEER)} That’s <b>${found.size}</b> of ${RECIPES.length} secret reactions.${found.size===RECIPES.length?" YOU FOUND THEM ALL! You’re an official Crazy Scientist! 🏆":""}`);
+  else if(r.book)say(pick(["You’ve found this one before. What else is out there?","A classic! It’s already in your Discovery book. 📖"]));
+  else if(r.power>=3.5)say(pick(["WHOA! 😱 My electrons are shaking!","KABOOM! Goggles on next time. 🥽","That was LOUD. Do it again? 😁"]));
+  else if(r.power>=2)say(pick(["Ooh, nice one! 🤩","Now THAT’S chemistry! ⚗️","Fascinating… 🤓","Cool! But it’s not one of the secret ones. Keep going!"]));
+  else if(r.power>=1)say(pick(["Interesting… but I bet there’s something wilder out there.","Hmm, a bit mild. Try fire or electricity next!","Not bad! Want a clue for a secret reaction?"]));
+  else say(pick(["*crickets* 🦗 Try something more dramatic. Column 1 + water is never boring. 😏","Nothing! Not every pair wants to react. Try another combo.","Snooze… 😴 Ask me for a clue!"]));
+}
+
+function mix(){
+  if(!pot.length){say("The flask is empty! Tap an element in the table first. 👇");bump();return null;}
+  if(busy)return null;
+  if(reacted)drawFlask();
+  const r=react(pot.slice());
+  const isNew=!!(r.book&&!found.has(r.id));
+  if(isNew){found.add(r.id);saveFound();drawBook();}
+  hintOn=false;document.querySelectorAll(".hint").forEach(b=>b.classList.remove("hint"));
+  const rect=stage.getBoundingClientRect();
+  if(rect.top<-80||rect.top>innerHeight*.45)stage.scrollIntoView({behavior:"smooth",block:"start"});
+  const pre=run(r);
+  busy=true;setTimeout(()=>busy=false,pre+800);
+  setTimeout(()=>{showResult(r,isNew);if(isNew){confetti();setTimeout(()=>play("ding"),700);}},pre);
+  lastR=r;lastMix=pot.slice();r._new=isNew;
+  return r;
+}
+
+/* ---------- events ---------- */
+$("#ptable").addEventListener("click",e=>{const b=e.target.closest(".el");if(b)add(b.dataset.s);});
+$("#tools").addEventListener("click",e=>{const b=e.target.closest(".tool");if(!b)return;if(b.id==="rnd")return surprise();add(b.dataset.id);});
+slots.forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i;if(pot[i]===undefined)return;pot.splice(i,1);uids.splice(i,1);play("pop");drawPot();}));
+$("#mix").addEventListener("click",mix);
+$("#clr").addEventListener("click",()=>{pot=[];uids=[];drawPot();say("Flask washed and ready. What’s next? 🧽");});
+$("#legend").addEventListener("click",e=>{
+  const b=e.target.closest(".lg");if(!b)return;
+  const on=!b.classList.contains("on");
+  document.querySelectorAll(".lg").forEach(x=>x.classList.remove("on"));
+  if(on)b.classList.add("on");
+  document.querySelectorAll(".el").forEach(el=>el.classList.toggle("dim",on&&!el.classList.contains("c-"+b.dataset.c)));
+});
+$("#hint").addEventListener("click",()=>{
+  const left=RECIPES.filter(r=>!found.has(r.id));
+  if(!left.length){say("You’ve found every secret reaction! You’re an official Crazy Scientist. 🏆");$("#show").hidden=true;return;}
+  let r=pick(left);if(left.length>1)while(r===hintR)r=pick(left);
+  hintR=r;hintOn=true;
+  say(`<b>Clue:</b> ${r.hint}`);
+  $("#show").hidden=false;
+});
+$("#show").addEventListener("click",()=>{
+  if(!hintR)return;
+  document.querySelectorAll(".hint").forEach(b=>b.classList.remove("hint"));
+  const ids=hintR.keys[0].split("+");let first=null;
+  ids.forEach(id=>{const b=isTool(id)?document.querySelector(`.tool[data-id="${id}"]`):document.querySelector(`.el[data-s="${id}"]`);if(b){b.classList.add("hint");if(!first&&!isTool(id))first=b;}});
+  (first||document.querySelector(".tool.hint")).scrollIntoView({behavior:"smooth",block:"center",inline:"center"});
+  say(`<b>Clue:</b> ${hintR.hint} <br>Look for the blinking ones! ✨`);
+});
+$("#go-book").addEventListener("click",()=>$("#book").scrollIntoView({behavior:"smooth"}));
+const sb=$("#snd");
+const drawSnd=()=>{sb.textContent="Sound: "+(soundOn?"on":"off");sb.setAttribute("aria-pressed",soundOn);};
+sb.addEventListener("click",()=>{soundOn=!soundOn;try{localStorage.setItem("madlab.sound",soundOn?"on":"off");}catch(e){}drawSnd();if(soundOn)play("pop");});
+let armed=false;
+$("#reset").addEventListener("click",e=>{
+  if(!armed){armed=true;e.target.textContent="Tap again to erase everything";setTimeout(()=>{armed=false;e.target.textContent="Reset my discoveries";},3000);return;}
+  armed=false;found.clear();saveFound();drawBook();e.target.textContent="Reset my discoveries";say("Discovery book wiped clean. Time to rediscover everything! 🧪");
+});
+function surprise(){
+  const pool=LIST.filter(e=>e.z<=83&&e.z!==43&&e.z!==61);
+  const a=pick(pool);
+  pot=[a.s,Math.random()<.55?pick(TOOLS).id:pick(pool).s];uids=[++uidN,++uidN];
+  play("pop");drawPot(new Set(uids));showInfo(a);
+  say(`🎲 Random mix: <b>${label(pot)}</b>. Hit <b>Mix!</b> and see what happens.`);
+}
+
+/* ---------- Proto's AI brain ---------- */
+let AI=null,aiCtl=null,aiBusy=false,chat=[],lastR=null,lastMix=[];
+const askrow=$("#askrow");
+const PROMPT=`You are Proto, a cheerful cartoon atom (a pink nucleus with googly eyes and two orbiting electrons) who is the lab partner in "Crazy Science Lab", a pretend chemistry game. The game has a full periodic table, a flask that holds up to 3 items, and 6 lab tools: water, acid, fire, spark (electricity), ice (liquid nitrogen) and magnet. Elements sink, float or drift in the flask according to their real density. Pressing Mix shows an exaggerated animated reaction. There are secret reactions to discover (listed in the lab state).
+
+How to talk:
+- Be a friendly, excited science buddy. Simple words a curious kid understands.
+- Keep it short: 1 to 3 sentences (under about 60 words) unless the player asks you to explain more. At most one emoji.
+- Be accurate about real chemistry and physics. If the game exaggerates something, you can say so.
+- Plain text only, no markdown, no lists.
+- Reply in the same language the player writes in.
+
+Safety: this is a pretend lab. Never give real-world instructions or recipes for making explosives, poisons, toxic gases, drugs or weapons, or for doing dangerous experiments at home. If asked, kindly say that's only for real chemists with safety gear, and offer to try it in the pretend lab instead. Explaining why something happens is fine.
+
+Secret reactions: when the player wants help finding one, start with a playful riddle-style clue. Only name the exact ingredients if they clearly ask for the answer.
+
+Lab controls: you have tools to act in the lab: add_to_flask, empty_flask, mix and highlight. Use them when the player asks you to do something in the lab ("put sodium in water", "do an experiment", "show me where gold is"). Empty the flask first if you are starting a new experiment and it already has things in it. Only call mix when the player asks you to do or run an experiment. After using tools, say briefly what you did and what happened.`;
+const ALIAS={electricity:"spark",spark:"spark",zap:"spark","liquid nitrogen":"ice",ln2:"ice",ice:"ice",water:"water",acid:"acid",fire:"fire",heat:"fire",flame:"fire",burner:"fire",magnet:"magnet",aluminum:"Al",cesium:"Cs",sulphur:"S"};
+const BYNAME={};LIST.forEach(e=>BYNAME[e.n.toLowerCase()]=e.s);
+function resolveItem(x){
+  x=String(x||"").trim();if(EL[x])return x;
+  const l=x.toLowerCase();if(ALIAS[l])return ALIAS[l];if(BYNAME[l])return BYNAME[l];
+  const c=x.charAt(0).toUpperCase()+x.slice(1).toLowerCase();return EL[c]?c:null;
+}
+function btnFor(id){return isTool(id)?document.querySelector(`.tool[data-id="${id}"]`):document.querySelector(`.el[data-s="${id}"]`);}
+function labState(){
+  return JSON.stringify({
+    flask:pot.map(id=>isTool(id)?TOOL[id].name:`${EL[id].n} (${id})`),
+    last_reaction:lastR?{mixed:label(lastMix),result:lastR.title,game_explanation:lastR.text}:null,
+    discoveries_found:`${found.size} of ${RECIPES.length}`,
+    secret_reactions:RECIPES.map(r=>({title:r.title,ingredients:label(r.keys[0].split("+")),found:found.has(r.id),clue:r.hint}))
+  });
+}
+const AITOOLS=[
+  {name:"add_to_flask",description:"Drop items into the flask, in order. Each item is an element symbol or name (like 'Na' or 'sodium') or a lab tool: water, acid, fire, spark (electricity), ice (liquid nitrogen), magnet. The flask holds at most 3 items.",
+   inputSchema:{type:"object",properties:{items:{type:"array",items:{type:"string"}}},required:["items"]},
+   execute:({items})=>{const added=[],rejected=[];(items||[]).forEach(x=>{const id=resolveItem(x);if(!id){rejected.push(x+" (not found)");return;}if(pot.length>=3){rejected.push(x+" (flask full)");return;}add(id);added.push(nameOf(id));});return{flask_now:pot.map(nameOf),added,rejected};}},
+  {name:"empty_flask",description:"Wash out the flask so it is empty.",inputSchema:{type:"object",properties:{}},
+   execute:()=>{pot=[];uids=[];drawPot();return{flask_now:[]};}},
+  {name:"mix",description:"Press the Mix button to react whatever is in the flask right now. Returns what happened.",inputSchema:{type:"object",properties:{}},
+   execute:()=>{if(!pot.length)return{error:"The flask is empty."};const r=mix();if(!r)return{error:"Still busy with the last reaction. Wait a moment."};r._ai=true;return{result:r.title,what_happened:r.text,new_secret_discovery:!!r._new};}},
+  {name:"highlight",description:"Make elements or lab tools blink on screen and scroll to the first one, to show the player where they are.",
+   inputSchema:{type:"object",properties:{items:{type:"array",items:{type:"string"}}},required:["items"]},
+   execute:({items})=>{document.querySelectorAll(".hint").forEach(b=>b.classList.remove("hint"));const done=[];let first=null;(items||[]).forEach(x=>{const id=resolveItem(x),b=id&&btnFor(id);if(b){b.classList.add("hint");done.push(nameOf(id));if(!first)first=b;}});if(first)first.scrollIntoView({behavior:"smooth",block:"center",inline:"center"});setTimeout(()=>document.querySelectorAll(".hint").forEach(b=>b.classList.remove("hint")),9000);return{highlighted:done};}}
+];
+async function ask(q){
+  q=String(q||"").trim();if(!q||!AI)return;
+  if(aiCtl)aiCtl.abort();
+  const ctl=aiCtl=new AbortController(),msg=$("#msg"),you=$("#you"),pr=$("#proto");
+  aiBusy=true;you.textContent="You: "+q;you.hidden=false;msg.textContent="Hmm… let me think 🤔";pr.classList.add("think");
+  const st=stage.getBoundingClientRect();if(st.top<-60)stage.scrollIntoView({behavior:"smooth",block:"start"});
+  let hist=chat.slice(-10);if(hist.length&&hist[0].role!=="user")hist=hist.slice(1);
+  const msgs=[...hist,{role:"user",content:`${PROMPT}\n\nLAB STATE (JSON):\n${labState()}\n\nTHE PLAYER SAYS:\n${q}`}];
+  try{
+    const res=await AI(msgs,{signal:ctl.signal,tools:AITOOLS,cache:false,onText:({text})=>{if(ctl===aiCtl&&text)msg.textContent=text;}});
+    if(ctl!==aiCtl)return;
+    const t=String(res&&res.text||"").trim()||"…";
+    msg.textContent=t;
+    chat.push({role:"user",content:q},{role:"assistant",content:t});
+  }catch(e){
+    if(ctl!==aiCtl||ctl.signal.aborted)return;
+    const code=e&&e.code;
+    if(code==="not_granted"){askrow.hidden=true;msg.textContent="Oops, my AI brain isn’t switched on here. I can still give you clues with the button above!";}
+    else if(code==="rate_limited")msg.textContent="Phew, my brain needs a short break. Ask me again in a minute! 😅";
+    else msg.textContent="Bzzt! My circuits fizzled. Try asking again. ⚡";
+  }finally{
+    if(ctl===aiCtl){aiBusy=false;aiCtl=null;pr.classList.remove("think");}
+  }
+}
+$("#askf").addEventListener("submit",e=>{e.preventDefault();const i=$("#q");const v=i.value;i.value="";i.blur();ask(v);});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)ask(b.dataset.q);});
+(async()=>{
+  try{
+    if(!window.claude||typeof window.claude.use!=="function")return;
+    AI=await window.claude.use("sample");
+    if(!AI)return;
+    askrow.hidden=false;
+    if(!pot.length&&!lastR&&!found.size)say("Hi! I’m Proto, and I’ve got an AI brain now! 🧠 Ask me anything below, or tell me to do an experiment for you. You can also tap elements and hit <b>Mix!</b> yourself.");
+  }catch(e){}
+})();
+
+drawSnd();drawBook();drawPot();
+if(found.size)say(`Welcome back, scientist! You’ve found <b>${found.size}</b> of ${RECIPES.length} secret reactions. Want a clue for the next one?`);
+}
+</script>
+</body>
+</html>
